@@ -30,7 +30,7 @@ from pathlib import Path
 import ed25519
 import updater
 
-VV_VERSION = '0.2.4'
+VV_VERSION = '0.2.5'
 # owner/repo of Vice Vault's public GitHub repository; '' keeps update checks off
 VV_REPO = os.environ.get('VICEVAULT_REPO_TEST', 'Whattaxes/Vice-Vault') if os.environ.get('VICEVAULT_UPDATE_SERVER') else 'Whattaxes/Vice-Vault'
 PUBLIC_KEY = bytes.fromhex('9f9f6e620c8f97471b7172808f85c23a48f28c949fb2ca5261fd8e39011a543c')
@@ -103,9 +103,17 @@ def _asset(name):
 
 def _launch(cmd):
     """Start the checked installer on its own, so it outlives Vice Vault (which it waits to close)."""
-    flags = 0x00000008 | 0x00000200 | 0x08000000 if os.name == 'nt' else 0   # DETACHED, NEW_PROCESS_GROUP, NO_WINDOW
-    subprocess.Popen(cmd, close_fds=True, creationflags=flags,
-                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # ViceVault.exe keeps the engine in a job that is killed when the window closes; the installer leaves that job
+    # (CREATE_BREAKAWAY_FROM_JOB, which the launcher allows since 0.2.5), or it would be killed with the engine
+    base = 0x00000008 | 0x00000200 | 0x08000000 if os.name == 'nt' else 0   # DETACHED, NEW_PROCESS_GROUP, NO_WINDOW
+    for flags in ((base | 0x01000000, base) if os.name == 'nt' else (0,)):
+        try:
+            subprocess.Popen(cmd, close_fds=True, creationflags=flags,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except OSError:
+            if flags == base:
+                raise
 
 
 def install(fetch, data_dir, quit_app):
@@ -154,5 +162,5 @@ def install(fetch, data_dir, quit_app):
     with _lock:
         _state.update(status='installing')
     _launch([str(dest), '/S', '/UPDATE'])
-    threading.Timer(1.5, quit_app).start()      # the page gets its answer first; the installer waits for Vice Vault to close
+    threading.Timer(2.5, quit_app).start()      # the page gets its answer first; the installer waits for Vice Vault to close
     return public()

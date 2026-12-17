@@ -36,8 +36,10 @@
       const r = await fetch('/api/vv-update/install', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'});
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { busy = false; clearInterval(poll); show(await get(), `The update didn't install: ${d.detail || d.error || r.status}. Nothing was changed.`); return; }
-      show(d);
-    } catch { /* the app is restarting */ }
+      clearInterval(poll);
+      show(d, 'Checked and ready. Vice Vault is closing to install the update, and opens again on its own in about a minute.');
+      setTimeout(() => { try { window.close(); } catch { /* not closable: the launcher closes it */ } }, 4000);
+    } catch { clearInterval(poll); /* the app is restarting */ }
   });
   const run = async () => { const u = await get(); if (u && u.enabled) show(u); };
   setTimeout(run, 4000);

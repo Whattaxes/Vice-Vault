@@ -31,8 +31,16 @@ static BOOL CALLBACK has_window(HWND h, LPARAM lp) {
     wchar_t cls[64] = L"", title[128] = L"";
     GetClassNameW(h, cls, 64); GetWindowTextW(h, title, 128);
     /* the app window: Edge's process we started, or (Edge handed the window to one already running) a Chromium window
-       showing Vice Vault's page */
-    if (pid == g_pid || (wcsncmp(cls, L"Chrome_WidgetWin_", 17) == 0 && wcsstr(title, L"Vice Vault") != NULL)) { *(int *)lp = 1; return FALSE; }
+       titled exactly as Vice Vault's page (an app window: a browser window's title has more in it) */
+    if (pid == g_pid || (wcsncmp(cls, L"Chrome_WidgetWin_", 17) == 0 && wcscmp(title, L"Vice Vault") == 0)) { *(int *)lp = 1; return FALSE; }
+    return TRUE;
+}
+
+static BOOL CALLBACK close_window(HWND h, LPARAM lp) {
+    int hit = 0;
+    has_window(h, (LPARAM)&hit);
+    if (hit) PostMessageW(h, WM_CLOSE, 0, 0);
+    (void)lp;
     return TRUE;
 }
 
@@ -114,7 +122,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
     SetEnvironmentVariableW(L"SAVEGARAGE_NO_BROWSER", L"1");                      /* the window below shows the editor */
     SetEnvironmentVariableW(L"VICEVAULT_PHONE_PAGE", phone ? L"1" : NULL);         /* phone mode: its QR page in the browser */
     SetEnvironmentVariableW(L"SAVEGARAGE_LIFELINE", L"stdin");
-    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.4");
+    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.5");
     SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"VICEVAULT_PHONE", phone ? L"1" : NULL);
@@ -128,7 +136,9 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
 
     HANDLE job = CreateJobObjectW(NULL, NULL);
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION jl; ZeroMemory(&jl, sizeof jl);
-    jl.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    /* the engine dies with this launcher; a program it starts on purpose to outlive it (the update's installer,
+       CREATE_BREAKAWAY_FROM_JOB in vvupdate.py) may leave the job */
+    jl.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_BREAKAWAY_OK;
     SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jl, sizeof jl);
 
     wchar_t cl[4 * MAX_PATH];
@@ -171,8 +181,10 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
             g_pid = ep.dwProcessId;
             int gone = 0, waited = 0, edge_alive = 1;
             for (;;) {
-                if (WaitForSingleObject(pi.hProcess, 1000) == WAIT_OBJECT_0) {          /* the engine ended (Quit) */
-                    if (edge_alive) TerminateProcess(ep.hProcess, 0);
+                if (WaitForSingleObject(pi.hProcess, 1000) == WAIT_OBJECT_0) {          /* the engine ended (Quit, an update) */
+                    EnumWindows(close_window, 0);                                        /* its window closes too, */
+                    if (edge_alive && WaitForSingleObject(ep.hProcess, 3000) != WAIT_OBJECT_0)
+                        TerminateProcess(ep.hProcess, 0);                                /* or is ended */
                     break;
                 }
                 if (edge_alive && WaitForSingleObject(ep.hProcess, 0) == WAIT_OBJECT_0) edge_alive = 0;
