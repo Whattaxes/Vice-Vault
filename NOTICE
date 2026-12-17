@@ -8,7 +8,7 @@ NotHGM. It uses a different name and logo, as term 4 below asks. Changes: Americ
 (engine/americas.py and the runner-aware writes in engine/app.py and engine/vodka.py), its own theme, logo, icon,
 arcade layout and wording, its own port and data folder, lift, tyre and fitment settings (engine/garagemods.py VV_FIT),
 the carried stash bag (engine/carried.py), overloaded bags, phone mode (engine/phoneqr.py), a Windows app and
-installer (windows/), and its own signed updates from https://github.com/whattaxes/vice-vault (engine/vvupdate.py;
+installer (windows/), and its own signed updates from https://github.com/Whattaxes/Vice-Vault (engine/vvupdate.py;
 Save Garage's updater is turned off). Vice Vault's changes are under the same licence and
 additional terms as the rest of the work. Support for the original: https://savegarage.dev/support
 

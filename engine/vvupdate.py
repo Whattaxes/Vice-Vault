@@ -32,7 +32,7 @@ import updater
 
 VV_VERSION = '0.2.3'
 # owner/repo of Vice Vault's public GitHub repository; '' keeps update checks off
-VV_REPO = os.environ.get('VICEVAULT_REPO_TEST', 'whattaxes/vice-vault') if os.environ.get('VICEVAULT_UPDATE_SERVER') else 'whattaxes/vice-vault'
+VV_REPO = os.environ.get('VICEVAULT_REPO_TEST', 'Whattaxes/Vice-Vault') if os.environ.get('VICEVAULT_UPDATE_SERVER') else 'Whattaxes/Vice-Vault'
 PUBLIC_KEY = bytes.fromhex('9f9f6e620c8f97471b7172808f85c23a48f28c949fb2ca5261fd8e39011a543c')
 API_LIMIT, SUMS_LIMIT, SETUP_LIMIT = 1 << 20, 1 << 16, 200 << 20
 NOTES_LIMIT = 4000
@@ -96,7 +96,7 @@ def check(fetch, force=False):
 
 def _asset(name):
     url = (_state.get('assets') or {}).get(name)
-    if not url or not str(url).startswith('%s/%s/releases/download/' % (WEB_BASE, VV_REPO)):
+    if not url or not str(url).lower().startswith(('%s/%s/releases/download/' % (WEB_BASE, VV_REPO)).lower()):   # GitHub names are case-blind
         raise updater.UpdateError('bad_release', 'missing ' + name)
     return url
 

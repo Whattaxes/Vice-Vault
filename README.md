@@ -11,7 +11,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 ## Install
 
-Download **ViceVault-Setup-<version>.exe** from [Releases](https://github.com/whattaxes/vice-vault/releases/latest)
+Download **ViceVault-Setup-<version>.exe** from [Releases](https://github.com/Whattaxes/Vice-Vault/releases/latest)
 and run it. It installs for your Windows account only (no administrator needed) and adds Vice Vault to the Start
 menu and desktop. Windows SmartScreen warns about it because it isn't signed with a paid certificate: choose
 **More info → Run anyway**. Prefer no installer? Download **Vice-Vault-<version>.zip**, unzip it and run
