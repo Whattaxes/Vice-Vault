@@ -32,7 +32,11 @@ static BOOL CALLBACK has_window(HWND h, LPARAM lp) {
     GetClassNameW(h, cls, 64); GetWindowTextW(h, title, 128);
     /* the app window: Edge's process we started, or (Edge handed the window to one already running) a Chromium window
        titled exactly as Vice Vault's page (an app window: a browser window's title has more in it) */
-    if (pid == g_pid || (wcsncmp(cls, L"Chrome_WidgetWin_", 17) == 0 && wcscmp(title, L"Vice Vault") == 0)) { *(int *)lp = 1; return FALSE; }
+    /* only the app window itself counts: Edge keeps other visible top-level windows of its own (and may keep running in
+       the background), which would keep Vice Vault open after its window was closed */
+    RECT rc; GetWindowRect(h, &rc);
+    if (wcsncmp(cls, L"Chrome_WidgetWin_", 17) == 0 && wcsncmp(title, L"Vice Vault", 10) == 0 && wcsstr(title, L"Edge") == NULL
+        && (pid == g_pid || wcscmp(title, L"Vice Vault") == 0) && rc.right - rc.left > 200 && rc.bottom - rc.top > 150) { *(int *)lp = 1; return FALSE; }
     return TRUE;
 }
 
@@ -122,7 +126,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
     SetEnvironmentVariableW(L"SAVEGARAGE_NO_BROWSER", L"1");                      /* the window below shows the editor */
     SetEnvironmentVariableW(L"VICEVAULT_PHONE_PAGE", phone ? L"1" : NULL);         /* phone mode: its QR page in the browser */
     SetEnvironmentVariableW(L"SAVEGARAGE_LIFELINE", L"stdin");
-    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.5");
+    SetEnvironmentVariableW(L"VICEVAULT_APP", L"1");                               /* and ends when its page is gone (page_watch) */
+    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.6");
     SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"VICEVAULT_PHONE", phone ? L"1" : NULL);
@@ -175,7 +180,9 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
                    L"--disable-background-mode --disable-features=msEdgeSidebarV2,msHubApps,msEdgeStartupBoost --window-size=1440,920", edge, url, prof);
         STARTUPINFOW es; ZeroMemory(&es, sizeof es); es.cb = sizeof es;
         PROCESS_INFORMATION ep;
-        if (CreateProcessW(edge, ecl, NULL, NULL, FALSE, 0, NULL, NULL, &es, &ep)) {
+        if (CreateProcessW(edge, ecl, NULL, NULL, FALSE, CREATE_SUSPENDED, NULL, NULL, &es, &ep)) {
+            AssignProcessToJobObject(job, ep.hProcess);      /* Edge (its own profile only) ends with Vice Vault too */
+            ResumeThread(ep.hThread);
             /* wait for the window to close: Edge's process ends, or (when Edge keeps running in the background) its
                window is gone for a few seconds; or the engine ends (Quit), and the window goes with it */
             g_pid = ep.dwProcessId;
@@ -190,7 +197,10 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
                 if (edge_alive && WaitForSingleObject(ep.hProcess, 0) == WAIT_OBJECT_0) edge_alive = 0;
                 int vis = 0; EnumWindows(has_window, (LPARAM)&vis);
                 if (vis) { g_seen = 1; gone = 0; }
-                else if (g_seen && ++gone >= 4) break;                                  /* the window closed */
+                else if (g_seen && ++gone >= 3) {                                       /* the window closed */
+                    if (edge_alive) TerminateProcess(ep.hProcess, 0);                    /* no Edge left behind */
+                    break;
+                }
                 else if (!g_seen && ++waited >= 60) {                                   /* no window seen at all */
                     MessageBoxW(NULL, L"Vice Vault is running. Its page is at the address in your browser.\n\nPress OK to close Vice Vault.",
                                 TITLE, MB_OK | MB_ICONINFORMATION);

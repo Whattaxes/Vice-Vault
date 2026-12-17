@@ -11638,6 +11638,16 @@ def lifeline_watch():
     os._exit(0)
 
 
+def page_watch():
+    """Vice Vault's Windows app (VICEVAULT_APP=1): besides its lifeline, end when the page has stopped asking for the
+    state for 3 minutes and no job is running. The page asks every second (5 s when hidden; a minimised window's timers
+    can be slowed to one a minute), so a closed window ends the engine even if the launcher missed it closing."""
+    while True:
+        time.sleep(20)
+        if JOB['status'] != 'running' and time.time() - LAST_SEEN['t'] > 180:
+            kill_proc(); cleanup_session_pairings(); awake_off(); os._exit(0)
+
+
 def idle_watch():
     """Exit when the page has been closed for 10 minutes and no job is running, so nothing lingers in the background."""
     while True:
@@ -11756,6 +11766,8 @@ def main():
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
     if os.environ.get('SAVEGARAGE_LIFELINE') == 'stdin':   # a desktop app owns this service: it ends with the app
         threading.Thread(target=lifeline_watch, daemon=True).start()
+        if os.environ.get('VICEVAULT_APP') == '1':
+            threading.Thread(target=page_watch, daemon=True).start()
     elif DESKTOP and (MAC or os.name == 'nt'):     # desktop builds: quit when the page has been gone a while
         threading.Thread(target=idle_watch, daemon=True).start()
     if open_ui:
