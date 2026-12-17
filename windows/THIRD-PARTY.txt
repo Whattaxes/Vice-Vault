@@ -1,0 +1,16 @@
+Vice Vault for Windows - third-party parts
+
+Vice Vault is a modified version of Save Garage by NotHGM (https://github.com/NotHGM/save-garage), under the
+GNU GPL v3 with the additional terms in app\NOTICE. It is not the official Save Garage and is not supported by NotHGM.
+
+runtime\ holds a Python runtime and its libraries, taken unchanged from conda-forge (https://conda-forge.org):
+  - Python 3.12.16 (PSF License: runtime\LICENSE_PYTHON.txt)
+  - OpenSSL 3.6 (Apache License 2.0), SQLite (public domain), zlib (zlib License), bzip2 (BSD-style),
+    XZ Utils liblzma (0BSD), libffi (MIT), libexpat (MIT)
+  - Microsoft Visual C++ runtime DLLs (vc14_runtime), redistributed as Microsoft permits for the Visual C++
+    Redistributable files
+  - cryptography 44 (Apache 2.0 / BSD), cffi (MIT), pycparser (BSD), psutil 7 (BSD): their licences are in
+    runtime\Lib\site-packages\<package>.dist-info
+app\vendor\segno: segno 1.6.6 QR code encoder (BSD 3-Clause, app\vendor\segno\LICENSE)
+app\vendor\poc: GarlicTransfer code by earthonion (GPL-3.0), see app\vendor\README.md
+ViceVault.exe: Vice Vault's own launcher (GPL v3), built from winapp\launcher.c in Vice Vault's sources.
