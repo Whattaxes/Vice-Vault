@@ -2274,6 +2274,7 @@
     // was a change to the page each time (the translation and the calmer-screens observers ran, and the next drawing
     // measured the whole page again), on every step, for as long as Vice Vault was open
     setText($('#version'), st.vvVersion || st.version ? 'Version ' + (st.vvVersion || st.version) : '');
+    { const vv = $('#vv-ver'); setText(vv, st.vvVersion ? 'v' + st.vvVersion : ''); setHidden(vv, !st.vvVersion); }   // Vice Vault: its version, always at the top
     setHidden($('#quit'), !st.canQuit);
     renderUpdate();
   }
