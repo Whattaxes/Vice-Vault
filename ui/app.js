@@ -772,11 +772,11 @@
   // clicks handle), or {go: {...}, label} (anywhere Find a feature can go: a step, a section, a Help answer), or
   // {retry: true} (the action that failed, from ctx.kind).
   const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close Vice Vault and start it again.',
-    'Still stuck? Choose Copy details below and send them to whoever gave you Vice Vault (not to Save Garage: Vice Vault is a modified version of it).'];
+    'Still stuck? Choose Copy details below and post them as an issue on Vice Vault’s GitHub page (github.com/Whattaxes/Vice-Vault).'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   const SLOW_WHY = 'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.';
   const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close Vice Vault completely and start it again.',
-    'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
+    'Still stuck? Choose Copy details below and post them as an issue on Vice Vault’s GitHub page (github.com/Whattaxes/Vice-Vault).'];
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'Vice Vault never deletes them. Sign in with the account they came from, and Download shows its last one.'];
   // Xbox privacy settings that hide the game and app history (achievements) keep GTA VI out of the account's Title Hub
@@ -797,8 +797,8 @@
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
   const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: Vice Vault checks that job first instead of sending a new one.';
   const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let Vice Vault wait longer: Sign in step, Advanced options.'];
-  const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to whoever gave you Vice Vault. Vice Vault is a modified version of Save Garage, so please don’t report its problems to Save Garage.';
-  const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
+  const PB_SUPPORT = 'If it happens again, choose Copy details below and post them as an issue on Vice Vault’s GitHub page (github.com/Whattaxes/Vice-Vault).';
+  const PB_SEND = 'Choose Copy details below and post them as an issue on Vice Vault’s GitHub page (github.com/Whattaxes/Vice-Vault).';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
   // 1.60.0 (GitHub #333, Windows only): "Let Vice Vault reach out to the PS5" (Experimental, off by default; engine
   // reach_out_after, state.reachOut). The pairing's and the send-back's card offer it when no PS5 search or connection
@@ -2273,7 +2273,7 @@
     // 1.60.0 (uilag-160): each poll writes only what changed. The same text or attribute written again every second
     // was a change to the page each time (the translation and the calmer-screens observers ran, and the next drawing
     // measured the whole page again), on every step, for as long as Vice Vault was open
-    setText($('#version'), st.version ? 'Version ' + st.version : '');
+    setText($('#version'), st.vvVersion || st.version ? 'Version ' + (st.vvVersion || st.version) : '');
     setHidden($('#quit'), !st.canQuit);
     renderUpdate();
   }
@@ -3898,7 +3898,7 @@
   function alBanner() {
     const a = vodka?.americas;
     if (!a || !a.installed) return '';
-    return `<div class="callout info al-banner"><strong>Americas Launcher found.</strong> <span>Runner:</span> <span data-no-i18n>${esc(a.selectedName || a.selected || '—')}${a.selectedVersion ? ' · ' + esc(a.selectedVersion) : ''}</span></div>`;
+    return `<div class="callout info al-banner"><strong>Americas Launcher found.</strong> <span>Runner:</span> <span data-no-i18n>${esc(a.selectedName || a.selected || '-')}${a.selectedVersion ? ' · ' + esc(a.selectedVersion) : ''}</span></div>`;
   }
   function alBackups(off) {
     const a = vodka?.americas, list = a?.backups || [];
@@ -4078,7 +4078,7 @@
     ['Ammo', 'Refill or set the ammo for every weapon Lucia and Jason carry, and add guns they don’t have yet.', 'tested', 'ammo'],
     ['Stat Sheet', 'Fitness, overpowers and buffs, time played, distances, earnings, wanted levels and trophy counters, with the game’s own labels.', 'tested', 'stats'],
     ['100% Run', 'Complete lines of the 100% checklist: robberies, fencing, collectibles, races and activities, stunts, challenges, hoops and the compendium. The new percentage shows before you save.', 'tested', 'checklist'],
-    ['Open World', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship. Partly tested on PS5.', 'caution', 'world'],
+    ['Open World', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship.', 'caution', 'world'],
     ['Warp Zone', 'Place a marker on a 3D map of Leonida, and the save loads in there. Experimental: it doesn’t fully work yet.', 'caution', 'pin'],
     ['All stats and Save data', 'Every one of the save’s values, with names or descriptions for almost all of them. For experts.', 'danger', 'data']];
 
@@ -4149,10 +4149,11 @@
   // or re-sign a save, or is slow to start the job (1.51.0: 15 s queued while the relay is free), savegarage.dev's relay
   // does it too on the maintainer's console, and the first good result is used. On by default; saved in config.json.
   function backupToggle(st) {
+    return '';   // Vice Vault: Save Garage's backup service is for its official releases only
     const b = st.backupService;
     if (!b?.available) return '';
     return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="backup-service" aria-describedby="backup-service-help" ${b.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use Vice Vault’s backup service if GarlicSaves is down or slow</label>
-        <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, Save Garage’s own service at savegarage.dev (official Save Garage releases only, so not Vice Vault) does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
+        <p class="note" id="backup-service-help"></p></div>`;
   }
 
   // GitHub #253, waiting in GarlicSaves' queue (state.queueWait): on by default, no limit (nolimit-161; 30 minutes before
@@ -5136,19 +5137,19 @@
       ${sav ? `<div class="bank-tuck"><span>Family Savings</span><span class="fig" data-face="${sav.inv}:${sav.idx}">$${nf.format(shown(sav))}</span></div>` : ''}`;
   }
 
-  const riskTag = r => ({tested: `<span class="risk tested">${sign('tested')}Tested on PS5</span>`, caution: `<span class="risk caution">${sign('caution')}Not tested yet</span>`,
-                         danger: `<span class="risk danger">${sign('danger')}Can break your save</span>`, untested: `<span class="risk caution">${sign('caution')}Not tested on a PS5 yet</span>`,
-                         experimental: `<span class="risk caution">${sign('caution')}Experimental, not tested on a PS5 yet</span>`,
-                         share: `<span class="risk caution">${sign('caution')}Experimental: two shared cars loaded on a PS5</span>`,   // vehicleshare.py (docs/vehicle-share.md, PS5 test)
-                         fogLeave: `<span class="risk caution">${sign('caution')}Trophy tested on a PS5, the fog fix not yet</span>`,   // fog.py leave one region (1.50.0)
-                         reported: `<span class="risk caution">${sign('caution')}Experimental: reported working on PS5 by players</span>`,
-                         nexus: `<span class="risk caution">${sign('caution')}Experimental: the save loads on a PS5 (tested by NexusRisen)</span>`,   // sidemissions.py
-                         ps5Player: `<span class="risk caution">${sign('caution')}Experimental: tested on a PS5 by a player</span>`,   // stunt challenges on the map (#231)
-                         xboxPlayer: `<span class="risk caution">${sign('caution')}Experimental: tested on an Xbox by a player</span>`,   // encounters.py (#193)
-                         xboxPs5Players: `<span class="risk caution">${sign('caution')}Experimental: tested by players on an Xbox and a PS5</span>`,   // encounters.py (#193, #412)
+  const riskTag = r => ({tested: '', caution: `<span class="risk caution">${sign('caution')}Not tested yet</span>`,
+                         danger: `<span class="risk danger">${sign('danger')}Can break your save</span>`, untested: `<span class="risk caution">${sign('caution')}Not tested yet</span>`,
+                         experimental: `<span class="risk caution">${sign('caution')}Experimental</span>`,
+                         share: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // vehicleshare.py (docs/vehicle-share.md, PS5 test)
+                         fogLeave: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // fog.py leave one region (1.50.0)
+                         reported: `<span class="risk caution">${sign('caution')}Experimental</span>`,
+                         nexus: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // sidemissions.py
+                         ps5Player: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // stunt challenges on the map (#231)
+                         xboxPlayer: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // encounters.py (#193)
+                         xboxPs5Players: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // encounters.py (#193, #412)
                          tpOnce: `<span class="risk caution">${sign('caution')}Experimental, doesn’t fully work yet</span>`,   // Teleport (teleport.py PS5 TEST, ROAD DECKS)
                          platform: `<span class="risk caution">${sign('caution')}Experimental, not tested yet</span>`,   // saves from other platforms
-                         vodka: `<span class="risk caution">${sign('caution')}Experimental, not tested with VODKA by players yet</span>`,   // vodka-161
+                         vodka: `<span class="risk caution">${sign('caution')}Experimental</span>`,   // vodka-161
                          stacks: `<span class="risk caution">${sign('caution')}May not be spendable</span>`,
                          notWorking: `<span class="risk caution">${sign('caution')}Not working yet</span>`})[r] || '';   // guns.py legendary (1.52.0)
   // 1.53.0: every switch that turns on something experimental says so the same way: the yellow diamond and the word
@@ -5564,7 +5565,7 @@
     // Family Savings boxes an older version put under the bank raise BuckMe's limit even when empty (issue #19)
     const extra = x => x.kind === 'bank' && x.foreignBoxes > 0;
     const help = x => ({savings: `Up to $${nf.format(x.max)}.`,
-                        pending: `Queued BuckMe deposits (up to $${nf.format(x.max)}), stored in one inventory slot and split into $${nf.format(x.chunkSize || 0)} ledger chunks so each clears automatically as checking space opens up. Tested on a PS5 by NexusRisen: the money showed as pending in BuckMe, and the game paid it into the account.`,
+                        pending: `Queued BuckMe deposits (up to $${nf.format(x.max)}), stored in one inventory slot and split into $${nf.format(x.chunkSize || 0)} ledger chunks so each clears automatically as checking space opens up.`,
                         stash: `Cash hidden in your safehouse stash, up to $${nf.format(x.max)} across ${nf.format(x.boxes || 10)} stash spots. Not tested on a PS5 yet.`,
                         cash: `Up to $${nf.format(x.max)}, the size of the wallet.`})[x.kind] || '';
     // 1.53.0 (rd3): the switch past the bank's boxes or BuckMe's default cap sits in a fold under its card ("Need more
@@ -5707,7 +5708,7 @@
     const any = toFill(0) + toFill(1);
     const hero = d.ammo.length ? `<div class="mg3-hero"><button class="btn primary mg3-big" data-act="mg3-ammo-all" ${any ? '' : 'disabled'}>${ic('ammo')}<span>Fill all ammo</span></button>
         <ul class="mg3-status" id="mg3-ammo-status" tabindex="-1">${[[0, 'lucia', 'Lucia'], [1, 'jason', 'Jason']].filter(([inv]) => by(inv).length).map(([inv, k, n]) => `<li>${person(k, n)}<span>${status(inv)}</span></li>`).join('')}</ul>
-        <p class="mg3-line is-ok">${sign('tested')}<span>Tested on a PS5. The game keeps up to a full load and cuts larger amounts back to it.</span></p></div>` : '';
+        <p class="mg3-line is-ok">${sign('tested')}<span>The game keeps up to a full load and cuts larger amounts back to it.</span></p></div>` : '';
     return `<div class="mg3 mg3-guns"><div class="section-head"><h2>Armory</h2>${testedBadge('guns')}
         <p class="mg3-lead">Top off every magazine and hand Lucia and Jason the guns they’re missing.</p></div>
       ${hero}
@@ -6072,7 +6073,7 @@
     const head = `<div class="group guns" data-gun-scope><div class="section-head"><h2>Add guns</h2>${riskTag('experimental')}
         <p class="mg3-lead">Hand Lucia or Jason the guns they’re missing. Tick the ones you want.</p></div>
         <details class="mg3-about" data-keep="mg3AboutGuns" ${S.keep.mg3AboutGuns ? 'open' : ''}><summary>${ic('chevron-down')}<span>How adding guns works</span></summary><div class="mg3-about-body">
-        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: a Duke 1922 added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts Vice Vault has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
+        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Only guns whose parts Vice Vault has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
         <p>Guns come without ammo: buy some in the game, or pick some up, and refill it here next time.${amounts.length === 2 ? ` Grenades and sticky bombs come with ${nf.format(amounts[0])} and ${nf.format(amounts[1])}, as many as the game gave when they were bought.` : ''} A gun the compendium doesn’t list yet is added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure.</p></div>`;
     if (!G) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const gearUp = sbLeft(s.file, 'jason').some(m => m.id === 'gearup')
@@ -6217,7 +6218,7 @@
   const variantItem = (file, who, v) => {
     const on = !!draftOf(file).items?.[wdKey(who, v.id, v.gun)], ready = gvReady(file, who, v);
     const swap = v.full ? gvSwapOf(file, who, v) : '', blocked = v.full && !swap;
-    const notes = [v.gunLabel, v.ps5Tested && !v.full ? T('tested on a PS5') : '', v.full ? T('gun full') : '', ready ? '' : T('add the gun first')].filter(Boolean).join(', ');
+    const notes = [v.gunLabel, v.full ? T('gun full') : '', ready ? '' : T('add the gun first')].filter(Boolean).join(', ');
     const full = v.full ? `<span class="gv-full help">${sign('caution')}<span>${esc(T(`This gun already has ${v.kits} versions in this save, the most the game keeps.`))} ${esc(T(v.replace?.length ? 'To add this one, pick a version to replace.' : 'None of them can be taken out here, so this one can’t be added.'))}</span></span>${v.replace?.length && v.gunKey ? `
       <select class="gv-swap" data-gvar-swap="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" aria-label="${esc(T('Replace a version'))}">
         <option value="">${esc(T('Don’t replace any'))}</option>${v.replace.map(r => `<option value="${esc(r.id)}" ${r.id === swap ? 'selected' : ''}>${esc(T('Replace:'))} ${esc(r.label)}</option>`).join('')}</select>` : ''}` : '';
@@ -6237,7 +6238,7 @@
         <div class="inputs">${mg3Grouped(list, v => v.name, v => variantItem(s.file, c.key, v), 'weapons guns', `mg3-gw-${c.key}`)}</div></div>`;
     }).join('');
     return `<details class="plat-more guns-variants" data-keep="gunVariants" ${S.keep.gunVariants || total ? 'open' : ''}><summary><span class="pm-text"><span>Character and edition weapons</span>${total ? `<span class="mg3-count">${nf.format(total)}</span>` : ''}${riskTag('tested')}</span></summary>
-        <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
+        <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
         <p class="note">Reward and ex-con weapons, such as the Little Friend W-10, are under Standout weapons, with Experimental on, each listed once.</p>
         <p class="note">A weapon variant needs its gun: one the character has, or one picked above in this edit.</p>
         <p class="note">A gun keeps as many versions as the game itself keeps on it: 3 on most guns, up to 8 on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than 3 on one gun isn’t tested on a PS5 yet.</p>
@@ -6303,7 +6304,7 @@
   }
   const standoutItem = (g, way) => {
     const w = weaponArt(g.name, g.gunLabel), ways = [...new Set([...(g.ways || []), ...(way ? [way] : [])])];
-    const notes = [g.gunLabel, g.story ? T('story weapon') : '', g.ps5Tested ? T('tested on a PS5') : '', (g.withGun || []).length ? T('with the gun') : '',
+    const notes = [g.gunLabel, g.story ? T('story weapon') : '', (g.withGun || []).length ? T('with the gun') : '',
       g.edition ? T('edition') : '', g.gameWritten === false && !g.ps5Tested ? T('not seen in a game save') : ''].filter(Boolean).join(', ');
     const who = `<select class="sw-who" data-sw-who="${esc(g.id)}" aria-label="${esc(T('Who gets it'))}" ${ways.length > 1 ? '' : 'disabled'}>${ways.map(k => `<option value="${k}" ${k === (way || g.way) ? 'selected' : ''}>${esc(T(SW_WAYS[k]))}</option>`).join('')}</select>`;
     return `<li class="${way ? 'on' : ''}" data-gq="${esc(gunHay(g))}"><label><input type="checkbox" data-sw="${esc(g.id)}" ${way ? 'checked' : ''}>
@@ -6334,11 +6335,11 @@
     const storyNote = list.some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
     return `<details class="plat-more guns-exp" data-keep="standout" ${S.keep.standout || n ? 'open' : ''}><summary><span class="pm-text"><span>Standout weapons</span>${n ? `<span class="mg3-count">${nf.format(n)}</span>` : ''}${riskTag('experimental')}</span></summary>
         <div class="plat-more-body"><p class="note">The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&amp;L .38 and the Little Friend W-10, each listed once. Tick one, then pick who gets it.</p>
-        <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
+        <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
         <p class="note">As picking it up does: Lucia and Jason both get it, the way the game writes a pickup, in use only for the character this save was made as. Offered only for the weapons the first way can’t give, such as Gil’s Kalinga .50. Not tested on a PS5 yet.</p>
-        <p class="note">Marked tested on a PS5: it showed up in the game after Vice Vault added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
+        <p class="note">The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
         <p class="note">Finishes you already have are never removed. Character and edition weapons, such as DWNPLY’s K17 and Donnie’s H&amp;L .38, are in their own list above.</p>
-        <p class="help">Thanks to vyriith, whose PS5 test showed that a standout weapon shows up when it is the finish in use, and whose saves from just before and just after picking up Lyle’s H&amp;L .38 showed how the game writes a pickup.</p>
+        <p class="help"></p>
         <p class="help">${help}</p>${why}${storyNote}${ctl}${rest}</div></details>`;
   }
   function setStandout(d, ids) {
@@ -6716,23 +6717,23 @@
   }
   // why the 3D models aren't there, in a sentence or two (by kind), and the address that failed
   const M3D_WHY_LOAD = {
-    network: 'Vice Vault couldn’t connect to savegarage.dev, where the 3D models and pictures are. A firewall, antivirus web protection, a proxy or a DNS filter on this PC or network may be blocking it.',
-    cors: 'savegarage.dev answered, but something between this PC and the site changed the answer, so the page can’t read it. This is usually antivirus web protection that checks secure connections, a proxy or a network filter.',
-    stalled: 'The download of the 3D models list from savegarage.dev stopped part way. The connection may be slow or unsteady.',
-    slow: 'The 3D models list from savegarage.dev took too long to download. The connection may be very slow.',
-    http: 'savegarage.dev answered with an error, so the 3D models list didn’t load.',
-    json: 'What came back from savegarage.dev isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
-    format: 'What came back from savegarage.dev isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
-    other: 'The 3D models list from savegarage.dev didn’t load.',
-    offline: 'This PC seems to be offline, so the 3D models list from savegarage.dev didn’t load.'};
+    network: 'Vice Vault couldn’t connect to the 3D models site, where the 3D models and pictures are. A firewall, antivirus web protection, a proxy or a DNS filter on this PC or network may be blocking it.',
+    cors: 'The 3D models site answered, but something between this PC and the site changed the answer, so the page can’t read it. This is usually antivirus web protection that checks secure connections, a proxy or a network filter.',
+    stalled: 'The download of the 3D models list stopped part way. The connection may be slow or unsteady.',
+    slow: 'The 3D models list took too long to download. The connection may be very slow.',
+    http: 'The 3D models site answered with an error, so the 3D models list didn’t load.',
+    json: 'What came back isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
+    format: 'What came back isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
+    other: 'The 3D models list didn’t load.',
+    offline: 'This PC seems to be offline, so the 3D models list didn’t load.'};
   // 1.57.0: savegarage.dev refused the list (403) and the engine has no grant for it (assets.gate.state,
   // engine/assetgrant.py STATES), or had one that was refused: why, in the player's words
   const M3D_WHY_GATE = {
-    no_token: 'The 3D models come from Save Garage’s website (savegarage.dev) and are only for official Save Garage releases. Vice Vault is a modified version of Save Garage, so its 3D views are off. Everything else works without them.',
-    refused: 'savegarage.dev’s 3D models are only for official Save Garage releases, so Vice Vault’s 3D views are off.',
-    clock: 'Vice Vault couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.',
-    ok: 'savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.',
-    other: 'Vice Vault couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.'};
+    no_token: 'Vice Vault has no 3D models of its own yet, so the 3D views are off.',
+    refused: 'Vice Vault has no 3D models of its own yet, so the 3D views are off.',
+    clock: 'Vice Vault couldn’t get access to the 3D models because this computer’s date or time is wrong. Set the clock right, then try again.',
+    ok: 'The 3D models site didn’t accept this copy’s access to the 3D models (it may have run out). Try again.',
+    other: 'Vice Vault couldn’t get access to the 3D models, so the 3D views are off for now. Check your internet connection, then try again.'};
   // the note where a 3D view or picture would be: what failed, a hint for the Windows app, and Try again
   function m3dFailNote(cls = 'w3e-fine') {
     const E = S.models3d?.error;
@@ -6743,8 +6744,8 @@
     const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));
     const why = gated ? (M3D_WHY_GATE[G] || M3D_WHY_GATE.other) : (M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other);
     const app = /^windows\//.test(S.state?.shell || '') && ['network', 'cors', 'stalled'].includes(E.kind)
-      ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow Vice Vault and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
-    const detail = [E.where || 'savegarage.dev', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
+      ? `<span class="${cls}">${esc(T('Allow Vice Vault and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
+    const detail = [E.where || '3D models', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
     return `<span class="${cls}">${esc(T(why))}</span>${app}<span class="${cls}" data-no-i18n>${esc(detail)}</span>`
       + `<button type="button" class="btn small" data-act="m3d-retry">${ic('refresh')}<span>Try again</span></button>`;
   }
@@ -6956,7 +6957,7 @@
     return !Q3.lowEnd() && !Q3.why() && Q3.current() !== 'simple';
   }
   function stHdSet(on) { try { localStorage.setItem(ST_HD_KEY, on ? '1' : '0'); } catch { /* private mode: this page only */ } }
-  const stHdSwitch = () => `<label class="st-switch" title="${esc(T('Save Garage’s high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.'))}"><input type="checkbox" data-st-hd ${stHdOn() ? 'checked' : ''}><span>${esc(T('HD models'))}</span></label>`;
+  const stHdSwitch = () => `<label class="st-switch" title="${esc(T('High-detail car files for the car on screen. Off: the lighter files. Imported 3D models still come first.'))}"><input type="checkbox" data-st-hd ${stHdOn() ? 'checked' : ''}><span>${esc(T('HD models'))}</span></label>`;
   const M3D_WHY = {crash: 'The 3D view didn’t finish loading last time, so Vice Vault switched it to Simple. You can pick another 3D quality here.',
     lost: 'The 3D view ran out of memory, so Vice Vault switched it to Simple. You can pick another 3D quality here.'};
   // the note beside a view while Simple is Vice Vault's choice rather than the player's (gone with the next pick)
@@ -7750,9 +7751,9 @@
   const npcFrom = data => { for (const c of data?.characters || []) for (const x of [c.current, ...(c.slots || [])]) for (const k of x?.kits || []) if (k.npc) npcAdd(k.npc); };
   // 1.60.0 (npcword, GitHub #312): the gilet showed mixed with Jason's own clothes; outfits of only NPC pieces came out empty
   const NPC_NOTE = 'NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.';
-  const NPC_EXP = 'Experimental: only a few NPC pieces are confirmed on a PS5.';
-  const NPC_FEW = 'Only a few NPC pieces are confirmed on a PS5.';
-  const NPC_OK = 'Confirmed by a player on a {0} ({1}).';
+  const NPC_EXP = '';
+  const NPC_FEW = '';
+  const NPC_OK = '';
   const NPC_SUITS = {jason: 'Suits Jason: {0} has the same body.', lucia: 'Suits Lucia: {0} has the same body.'};
   const NPC_WRONG = {jason: 'Made for Jason’s body, so it won’t fit Lucia. Pick Jason above.', lucia: 'Made for Lucia’s body, so it won’t fit Jason. Pick Lucia above.'};
   const NPC_WRONG_OE = {jason: 'This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.',
@@ -7762,7 +7763,7 @@
   // the Outfit editor's experimental switch an NPC piece needs (outfiteditor.py NPC PIECES: 'unverified_garment' without it)
   const npcAllowLine = () => wdExp() ? 'Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.'
     : 'Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.';
-  const npcOkLine = n => n?.confirmed ? T(NPC_OK).replace('{0}', n.confirmed.platform).replace('{1}', n.confirmed.ref) : '';
+  const npcOkLine = n => n?.confirmed && NPC_OK ? T(NPC_OK).replace('{0}', n.confirmed.platform).replace('{1}', n.confirmed.ref) : '';
   // its name: the type in the page's language where the garment names have it, and the one character who wears it
   const npcName = n => { if (!n?.typeName) return ''; const t = gnType(n.type) || n.typeName; return n.byCount === 1 && n.by?.[0] ? `${t} (${n.by[0]})` : t; };
   // 1.54.0: Lucia's pieces too (engine tryonpieces.py): the line names the character the piece is made for
@@ -9030,7 +9031,7 @@
     const who = W.who, c = wdChar(s.file, who);
     const head = `<div class="section-head wd3-head"><h2>Closet & Gear</h2>${testedBadge('wardrobe')}
         <p class="wd3-lead">Dress Lucia and Jason and kit them out. Nothing is written until you save your edits.</p>
-        ${wd3Fold('wd3-about', 'How it works', `<p>Adds clothing in every colour, piercings, phone mods, weapons, editions and weapon parts to Lucia’s or Jason’s inventory. It leaves out hair, makeup and tattoos, because the game’s own shops (barber, salon, tattoo parlour) manage those, and filling them in breaks the shops. Add those one at a time from their lists if you want them. Everything listed was seen in a save, most of it only in saves another tool had edited, so the game may drop some items. Nothing a character has already is added again, and nothing is worn: do that in the game. A gun part for a slot with nothing fitted is fitted, as the game fits a part you buy. Tested on a PS5 for clothing: it shows in the wardrobe once the save loads. Not checked yet: the other items, and whether everything stays after the game saves and loads again.</p>`, 'wd3-about')}</div>`;
+        ${wd3Fold('wd3-about', 'How it works', `<p>Adds clothing in every colour, piercings, phone mods, weapons, editions and weapon parts to Lucia’s or Jason’s inventory. It leaves out hair, makeup and tattoos, because the game’s own shops (barber, salon, tattoo parlour) manage those, and filling them in breaks the shops. Add those one at a time from their lists if you want them. Everything listed was seen in a save, most of it only in saves another tool had edited, so the game may drop some items. Nothing a character has already is added again, and nothing is worn: do that in the game. A gun part for a slot with nothing fitted is fitted, as the game fits a part you buy. Not checked yet: the other items, and whether everything stays after the game saves and loads again.</p>`, 'wd3-about')}</div>`;
     if (!c || c.problem) return head + wd3Who(s, who) + `<div class="callout danger">${esc(ERR['save_' + (c?.problem || 'items_layout')] || ERR.save_items_layout)}</div>` + wdFixInventory(s, who);
     const gunsHere = [...wdGuns(s.file, who)].filter(g => (X.fits[g] || []).length).sort((a, b) => (X.byId.get(a)?.name || a).localeCompare(X.byId.get(b)?.name || b));
     if (!gunsHere.includes(W.gun)) W.gun = gunsHere[0] || null;
@@ -9123,7 +9124,7 @@
         <button class="btn${on ? ' quiet' : ''}" data-act="wd-remove-shops" data-who="${who}">${ic(on ? 'restore' : 'refresh')}${on
           ? `Keep ${whoName(who)}’s hair, make-up and tattoos`
           : `Remove ${whoName(who)}’s hair, make-up and tattoos (${nf.format(rem.count)})`}</button></div>
-        <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
+        <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. ${riskTag('tested')}</p>
         ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Vice Vault’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.tattoo ? `<p class="note">A tattoo now comes out together with the part of each look that wears it, so it doesn’t stay on once its row is gone. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
@@ -9578,7 +9579,7 @@
     const on = !!draftOf(s.file).fixVariants;
     const vNote = !v.count ? '' : `${esc(v.count === 1 ? 'One weapon variant in this save is in the inventory but still locked: it shows under Progress > Weapons > Variants, but the weapon locker won’t equip it.'
           : `${nf.format(v.count)} weapon variants in this save are in the inventory but still locked: they show under Progress > Weapons > Variants, but the weapon locker won’t equip them.`)}
-        Older versions of Vice Vault added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. Confirmed on a PS5 by Necrul. ${riskTag('tested')}`;
+        Older versions of Vice Vault added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. ${riskTag('tested')}`;
     const gNote = !g ? '' : `${esc(g === 1 ? 'One garment in this save is in the wardrobe list but at unlock state 0, which the game doesn’t show.'
           : `${nf.format(g)} garments in this save are in the wardrobe list but at unlock state 0, which the game doesn’t show.`)}
         This gives each one the state the game gives a garment it hands out, as any wardrobe edit now does. A contributor’s PS5 kept this for 138 garments; that they then show in the wardrobe isn’t confirmed yet.`;
@@ -9662,7 +9663,7 @@
     const rows = list.map(x => `<li>${x.action === 'base' ? `<span>${esc(shName(x.kit, R))}</span>: <span>back to how it’s normally worn</span>` : `${gnName(x.kit, null, 'Piercing')}: <span>${out(x)}</span>`} <span class="note" data-no-i18n>${esc(`record ${x.record}, kit ${x.kit}`)}</span></li>`).join('');
     const inOutfit = list.some(x => x.where === 'outfit');
     return `<div class="sh-fix">${head}
-        <p class="note">Takes out the piercings left in her looks and outfits that she isn’t wearing and that the game’s wardrobe can’t always take off (a hair change, or an outfit she wears, can bring one back), and puts a story hairstyle left in another state back to how it’s normally worn. The story outfits’ own earrings and the piercings she owns stay. Nothing else changes. Tested on a PS5 by presidentsdaughter: on a manual save, the piercings were gone in the game.</p>
+        <p class="note">Takes out the piercings left in her looks and outfits that she isn’t wearing and that the game’s wardrobe can’t always take off (a hair change, or an outfit she wears, can bring one back), and puts a story hairstyle left in another state back to how it’s normally worn. The story outfits’ own earrings and the piercings she owns stay. Nothing else changes.</p>
         ${inOutfit ? '<p class="note">Some of them are in her outfits, which put them back on her each time the game loads a save with that outfit on. Taking them out of an outfit isn’t tested on a PS5 yet.</p>' : ''}
         ${rows1 ? `<p class="note">${esc(LR_ROWS)}</p>` : ''}
         <ul class="sh-fix-list">${rows}</ul>
@@ -10479,11 +10480,11 @@
   // PLAYER_CONFIRMED, {platform, note, source}) says "Confirmed by players" in place of "Not tested yet"
   const clPlayers = p => !clProven(p) && !!p?.playerConfirmed;
   // 1.60.0 (nikolook): the engine's 'label' of a report (Niko Bellic on Jason: "Confirmed on PS5 (community)")
-  const clPlayersLabel = p => (typeof p?.playerConfirmed?.label === 'string' && p.playerConfirmed.label) || 'Confirmed by players';
+  const clPlayersLabel = () => 'Shared look';
   // 1.60.0 (nikolook): a look written whole, as a recipe confirmed on a console holds it (the engine's 'whole':
   // charlooks.RECIPE, Niko Bellic on Jason): its parts can't be picked apart, so every box is ticked and fixed
   const clWhole = p => p?.whole === true;
-  const CL_WHOLE_NOTE = 'Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.';
+  const CL_WHOLE_NOTE = '';
   // 1.62.0 (nikoraid; Discord, beigola: "trying to give niko's outfit"): pieces a look written whole can add (the
   // engine's 'addPieces': charlooks.RECIPE_PIECES, Niko's chain, tank top and watch of his Operation Savage Glory
   // outfit), with the engine's label and note; off unless ticked ('addPieces' with the pick), kept for the next pick
@@ -10494,8 +10495,7 @@
     const label = picked.addPieces.label || '', note = picked.addPieces.note || '';
     return `<label class="check cl-addpieces"><input type="checkbox" data-cl-addpieces data-who="${who}" ${clAddOn(who, pick) ? 'checked' : ''} ${on ? '' : 'disabled'}${note ? ` aria-describedby="cl-addpieces-n-${who}"` : ''}><span>${esc(label)}</span></label>${note ? `<p class="note cl-addpieces-note" id="cl-addpieces-n-${who}">${esc(note)}</p>` : ''}`;
   }
-  const CL_TAG = {proven: () => `<span class="risk tested">${sign('tested')}Proven on PS5/Xbox</span>`,
-    players: p => `<span class="risk tested is-players" title="${esc([p?.playerConfirmed?.platform, p?.playerConfirmed?.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}">${sign('tested')}${esc(clPlayersLabel(p))}</span>`,
+  const CL_TAG = {proven: () => '', players: () => '',   // Vice Vault: no "proven" badges (those were players' tests of Save Garage)
     untested: () => riskTag('caution')};
   const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
@@ -10687,7 +10687,7 @@
     const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room && !npc ? '' : 'disabled'} title="${esc(T(npc ? CL_NPC_SLOT : room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
     const notes = [];
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
-    if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`, ...CL_TIPS.map(t => `<li>${esc(t)}</li>`));   // charlooks CW: the look of a working save, and what players do to see it
+    if (p.confirmed) notes.push(`<li>${esc('')}</li>`, ...CL_TIPS.map(t => `<li>${esc(t)}</li>`));   // charlooks CW: the look of a working save, and what players do to see it
     if (p.src === 'community' && !clPlayers(p)) notes.push(`<li>${esc('Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.')}</li>`);
     if (clPlayers(p) && p.playerConfirmed.note) notes.push(`<li class="cl-players">${esc(p.playerConfirmed.note)}</li>`);   // 1.60.0 (nikolook): what players do to see it
     if (clWhole(p)) notes.push(`<li class="cl-whole">${esc(CL_WHOLE_NOTE)}</li>`);
@@ -10749,7 +10749,7 @@
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search characters, like “Nicole” or “police”'))}" aria-label="${esc(T('Search characters'))}" value="${esc(W.clQ || '')}" data-cl-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div></div>` : '';
     let head = '';
     const rows = page.map(p => {
-      const g = p.confirmed ? 'confirmed' : clGroup(p), h = g === 'confirmed' ? 'Confirmed by working saves' : g === 'people' ? 'Other people' : 'Story characters';
+      const g = p.confirmed ? 'confirmed' : clGroup(p), h = g === 'confirmed' ? 'Full looks' : g === 'people' ? 'Other people' : 'Story characters';
       const sep = src === 'all' && !(W.clQ || '').trim() && g !== head ? `<li class="cl-group-h" role="presentation"><h4>${esc(h)}</h4></li>` : '';
       head = g;
       return sep + clRow(s, who, p, pick, on, room);
@@ -10760,8 +10760,8 @@
   const clHowFold = (R, who) => wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
         <p>${esc(CL_PIERCE_OFF)}</p>
         <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.')}</p>
-        <p>${esc('Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.')}</p>
-        ${who === 'lucia' && (R?.presets?.lucia || []).some(p => p.confirmed) ? `<p>${esc('A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.')}</p>
+        <p>${esc('Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look.')}</p>
+        ${who === 'lucia' && (R?.presets?.lucia || []).some(p => p.confirmed) ? `<p>${esc('Leave out her clothes to keep the ones Lucia has on.')}</p>
         <ul>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         ${clSteps(false)}
         <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
@@ -10819,7 +10819,7 @@
   // default output is unchanged; ticked, it keeps the player's own skin, which changes the confirmed look (untested on
   // a console), so the note says so. A look that brings no other character's skin (most face-and-hair looks, a story
   // disguise) still has no box: the own skin stays anyway (CL_OWNSKIN_NONE).
-  const CL_OWNSKIN_SAVE = 'Experimental: this changes a look confirmed on a console and has not been tested that way. The skin tone, arms and legs stay yours; the face, hair and body shape still change.';
+  const CL_OWNSKIN_SAVE = 'The skin tone, arms and legs stay yours; the face, hair and body shape still change.';
   const CL_OWNSKIN_NONE = {lucia: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.',
     jason: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.'};
   const clOwnSkinOn = (who, pick) => !!(S.wd.clOwnSkin?.[who] ?? pick?.ownSkin);
@@ -10999,8 +10999,8 @@
   const CL_SL_CONTROL = 'A body control the game doesn’t name; try small steps and check in game.';
   const CL_SL_SCALE = '0 leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from 0 to 1.0.';
   const clSlHelp = x => Object.hasOwn(CL_SL_HELP, x.name) ? CL_SL_HELP[x.name] : /: control [0-9a-f]{8}$/.test(x.name) ? CL_SL_CONTROL : '';
-  const CL_SL_STATUS = 'Experimental, tested on PS5 by players';
-  const CL_SL_TESTED = 'Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.';
+  const CL_SL_STATUS = 'Experimental';
+  const CL_SL_TESTED = 'Experimental: keep a backup of your save.';
   // A body code: 'SGBODY1-' and the kit of every set slider (8 hex digits each, joined by '.'), in the table's order.
   // The same sliders for Lucia and Jason, so a code works on either; a kit the table doesn't know makes the code invalid.
   function clShapeCode(R, shape) {
@@ -11463,7 +11463,7 @@
       const own = v.restore || v.preset === 'own';
       const p = own ? null : (S.items[file]?.charLooks?.presets?.[who] || []).find(q => q.id === v.preset);
       return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
-        : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')}; }));
+        : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental' : 'Experimental, not tested yet')}; }));
   }
   const clSentSl = (who, n) => ({label: T(`${whoName(who)}: ${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'}`), value: T(CL_SL_STATUS)});
   function clSent(c) {
@@ -11472,7 +11472,7 @@
     if (c.look === 'custom') { const n = (c.custom || []).length; return {label: T(`${whoName(c.character)}: ${nf.format(n)} custom ${n === 1 ? 'hash' : 'hashes'}`), value: T('Experimental, not tested yet')}; }   // 1.62.0 (anyhash-162)
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
-      value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
+      value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental' : 'Experimental, not tested yet')};
   }
   // 1.61.0 (sendsum, Discord idomhim): a look picked together with body sliders is one engine line (look: the look's
   // id, sliders: how many sliders were set), so What's being sent showed the look and dropped the sliders. The sliders
@@ -11557,7 +11557,7 @@
     const L = nw3CharLooks(f)?.who?.[who], x = ndLook(f, who);
     if (!L) return '';
     const sel = ndNpc(x) && x.id ? x.id : '', g = p => p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
-    const groups = [['confirmed', 'Confirmed by working saves'], ['story', 'Story characters'], ['people', 'Other people']];
+    const groups = [['confirmed', 'Full looks'], ['story', 'Story characters'], ['people', 'Other people']];
     const opt = p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`;
     return `<select ${attrs} ${wdExp() ? '' : 'disabled'}><option value=""${sel ? '' : ' selected'}>${esc(T(who === 'jason' ? 'Jason (his own look)' : 'Lucia (her own look)'))}</option>${groups.map(([k, l]) => {
       const list = L.presets.filter(p => g(p) === k);
@@ -11667,7 +11667,7 @@
   // S.wd.who. The old places (Barber & salon's Character looks and its card, Tools & hair's model swap, the new
   // Wardrobe's sheet, Find a feature, Help, the Experimental options list) lead here (nsOpen).
   const NS_PAGE = 48;
-  const NS_FILTERS = [['all', 'All'], ['proven', 'Proven on console'], ['players', 'Confirmed by players'], ['story', 'Story characters'], ['people', 'Other people']];
+  const NS_FILTERS = [['all', 'All'], ['proven', 'Full looks'], ['players', 'Shared looks'], ['story', 'Story characters'], ['people', 'Other people']];
   const nsMatch = (p, f) => f === 'all' || (f === 'proven' ? clProven(p) : f === 'players' ? clPlayers(p) : clGroup(p) === f);
   // the groups in the list: proven looks first, then the ones players confirmed, then story characters, other people
   const nsGroup = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : clGroup(p));
@@ -11682,7 +11682,7 @@
   const nsCount = d => clCount(d.charLooks) + ['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).length + (d.mmChar?.model?.id ? 1 : 0);
   // where a look comes from, in a few words
   function nsFrom(p, who) {
-    const from = p.src === 'save' ? 'From a save players confirmed working' : p.src === 'community' ? 'From a community save' : p.src === 'pick' ? 'From a community outfit file'
+    const from = p.src === 'save' ? 'From a shared save' : p.src === 'community' ? 'From a community save' : p.src === 'pick' ? 'From a community outfit file'
       : p.src === 'story' ? (who === 'jason' ? 'A story disguise of Jason’s own pieces' : 'A story disguise of Lucia’s own pieces')
       : p.kind === 'people' ? 'One of the game’s other people' : p.gen ? 'Made from the game’s data for this character' : 'From the game’s data for this character';
     return esc(from) + (p.faceOnly || p.kind === 'people' ? ` <span aria-hidden="true">·</span> ${esc('Face and hair only')}` : '');
@@ -11725,7 +11725,7 @@
   // one look as a card: its initial, name, where it comes from, its status and Select (or Picked and Remove pick)
   function nsCard(p, who, pick, nowId, on) {
     const picked = pick?.preset === p.id, st = clStatus(p);
-    const pc = st === 'players' && (p.playerConfirmed.platform || p.playerConfirmed.note)
+    const pc = false && st === 'players' && (p.playerConfirmed.platform || p.playerConfirmed.note)
       ? `<span class="ns-card-pc" data-no-i18n>${esc([p.playerConfirmed.platform, p.playerConfirmed.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}</span>` : '';
     const act = picked
       ? `<span class="pa-tile-s">${ic('check')}<span>${esc('Picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-unpick" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove pick')}</button>`
@@ -11744,7 +11744,7 @@
     const chip = ([k, label]) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="ns-f" data-f="${k}" data-who="${who}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, k)).length)}</span></button>`;
     const tools = `<div class="ns-tools"><div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search characters, like “Nicole” or “police”'))}" aria-label="${esc(T('Search characters'))}" value="${esc(q)}" data-ns-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <div class="wd-mode-bar ns-filters" role="group" aria-label="${esc(T('Which characters'))}">${NS_FILTERS.map(chip).join('')}</div></div>`;
-    const heads = {proven: 'Proven on console', players: 'Confirmed by players', story: 'Story characters', people: 'Other people'};
+    const heads = {proven: 'Full looks', players: 'Shared looks', story: 'Story characters', people: 'Other people'};
     let html = '', open = '';
     for (const p of page) {
       const g = p === extra ? 'picked' : nsGroup(p);
@@ -12066,7 +12066,7 @@
         <button class="btn small quiet" data-act="wd-none" ${pickedHere ? '' : 'disabled'}>Clear</button></div>
       <label class="toggle"><input type="checkbox" role="switch" data-wd-game ${W.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only items seen in a game-written save</label></div>
       ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. Vice Vault leaves out anything past that when it saves.</p>' : ''}
-      ${cat === 'gear' && all.some(wdVariant) ? '<p class="note">Weapon variants are listed with this switch on too: they’re added already unlocked, so the weapon locker equips them (tested on a PS5 by Necrul).</p>' : ''}
+      ${cat === 'gear' && all.some(wdVariant) ? '<p class="note">Weapon variants are listed with this switch on too: they’re added already unlocked, so the weapon locker equips them.</p>' : ''}
       ${owned ? `<p class="note">${esc(`${nf.format(owned)} already in the inventory.`)}</p>` : ''}`;
     return wdSalonWarn(cat, who) + wdNpcNote(cat, who) + tools + `<div id="wd-items">${all.length ? wdList(s, list) : empty('Everything in this category is already in the inventory.', 'check')}</div>`;
   }
@@ -13040,7 +13040,7 @@
   function oeMain(s, who) {
     const head = `<div class="section-head of-head oe-head"><h3>Outfit editor</h3>${riskTag('experimental')}
         <p class="wd3-lead">Make your own outfit from any of the game’s clothes, in four steps. In the game, pick it at a wardrobe to wear it.</p>
-        ${wd3Fold('wd3-oe-about', 'How it works', `<p>Dress ${whoName(who)} in any of the game’s clothes and keep it as one of the outfits in the wardrobe. In the game, pick the outfit at a wardrobe to wear it. pxrpxo tested an earlier version of this editor on a PS5, and Lucia’s bunny pyjamas with a police belt and gloves added in it showed in the game and could be worn.</p>`)}</div>`;
+        ${wd3Fold('wd3-oe-about', 'How it works', `<p>Dress ${whoName(who)} in any of the game’s clothes and keep it as one of the outfits in the wardrobe. In the game, pick the outfit at a wardrobe to wear it.</p>`)}</div>`;
     const D_ = OE.data[s.file];
     const skel = `<div class="w3e is-loading" aria-busy="true"><p class="vh" role="status">Reading the outfits…</p><div class="w3e-skel-head"><span></span><span></span><span></span><span></span></div>
       <div class="w3e-grid"><div class="w3e-main"><div class="w3e-view"><div class="w3e-skel"><span></span></div></div></div><div class="w3e-picker"><ul class="w3e-tiles is-skel">${'<li class="w3e-tile"><span class="w3e-tpic"></span><span class="w3e-tnm"></span></li>'.repeat(6)}</ul></div></div></div>`;
@@ -13627,7 +13627,7 @@
   // the Save Garage Discord (the original project) invite (README), whose outfit showcase shows every outfit. The URL comes from discord-invite.js
   // (window.SGDiscord): the vanity invite, with a failover to the older permanent invite when the vanity can't be resolved.
   // Links are tagged data-sg-discord so SGDiscord updates them in place once the check returns.
-  const dcInvite = () => (window.SGDiscord ? window.SGDiscord.url() : 'https://discord.gg/savegarage');
+  const dcInvite = () => 'https://github.com/Whattaxes/Vice-Vault/issues';
   const ofLimit = file => ofData(file)?.limit || 10;   // the most saved outfits the game lists a character
   const ofData = file => { const R = S.items[file]; return R && !R.failed ? R.outfits || null : null; };
   // the outfit slot the character wears directly (outfits.py THE OUTFIT BEING WORN): never removed or replaced
@@ -13823,7 +13823,7 @@
           aria-describedby="${id}-g${note ? ` ${id}-note` : ''}">
         <span class="wd-ic-badge sm is-outfit" aria-hidden="true">${ic('hanger')}</span>
         <span class="txt">${title ? ofTitleHtml(o, title) : `<span class="nm">${esc(`Outfit ${o.number}`)}</span>`}
-        ${o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : ''}
+        ${o.tested ? '' : ''}
         ${o.src === 'leonida' ? '' : o.src === 'game' ? `<span class="wd3-of-src" title="${o.tested ? 'Built from the game’s own outfit data.' : 'Built from the game’s own outfit data. Not tested on a PS5 yet.'}">From the game’s outfit data</span>`
           : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`}</span></label>
       <ul class="of-garments" id="${id}-g">${allNames}</ul>
@@ -13960,9 +13960,8 @@
     // showcase and the game's limit)
     const head = `<div class="section-head of-head"><h3>Saved outfits</h3>${riskTag('tested')}
         <p class="wd3-lead">Drop ready-made or story fits into the outfit slots. Each takes a free slot when you save.</p>
-        ${wd3Fold('wd3-of-about', 'How it works', `<p>Copies ready-made saved outfits into Lucia’s and Jason’s outfit slots: the outfits of two finished saves from other players, and ${nf.format(ps5('lucia') || 18)} of Lucia’s and ${nf.format(ps5('jason') || 7)} of Jason’s that were tested on a PS5. Each outfit goes into an empty outfit slot, up to the ${nf.format(lim)} the game shows, and a slot you already use can be emptied or replaced with any of them below.</p>
+        ${wd3Fold('wd3-of-about', 'How it works', `<p>Copies ready-made saved outfits into Lucia’s and Jason’s outfit slots: the outfits of two finished saves from other players, and ${nf.format(ps5('lucia') || 18)} of Lucia’s and ${nf.format(ps5('jason') || 7)} of Jason’s. Each outfit goes into an empty outfit slot, up to the ${nf.format(lim)} the game shows, and a slot you already use can be emptied or replaced with any of them below.</p>
         <p class="note">Add an outfit to a car trunk (Add to trunk) to keep props like goggles, tanks, masks and bandanas.</p>
-        <p class="note"><a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">See every outfit in the Discord’s outfit showcase.${ic('external', 1)}</a></p>
         <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so Vice Vault fills ${nf.format(lim)} of the ${nf.format(O?.slots || 11)} outfit slots at most, starting from the first empty one.</p>`)}</div>`;
     if (!O) return head + '<div class="callout">This part of the save can’t be read yet.</div>';
     const c = O.characters.find(x => x.key === who);
@@ -14005,7 +14004,7 @@
     const ofF = ['all', 'tested', 'available', 'owned'].includes(S.wd.ofFilter) ? S.wd.ofFilter : 'all';
     const ofBar = `<div class="of-tools"><span class="search ga-mine-search">${ic('search')}<input type="search" id="of-q" placeholder="Search outfits" aria-label="Search outfits" value="${esc(S.wd.ofQ || '')}" data-of-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
       <div class="ga-loc-pills" role="group" aria-label="Filter outfits">
-        ${[['all', 'All'], ['tested', 'Tested on PS5'], ['available', 'Available'], ['owned', 'In this save']].filter(([k]) => k === 'all' || fCounts[k] > 0).map(([k, lab]) => `
+        ${[['all', 'All'], ['available', 'Available'], ['owned', 'In this save']].filter(([k]) => k === 'all' || fCounts[k] > 0).map(([k, lab]) => `
           <button type="button" class="ga-pill small${ofF === k ? ' is-on' : ''}" data-act="wd-offilter" data-filter="${k}" aria-pressed="${ofF === k}"><span>${lab}</span><span class="n" data-no-i18n>${nf.format(fCounts[k])}</span></button>`).join('')}</div></div>`;
     const plan = ofSlotPlan(s.file, who), occupied = plan ? plan.rows.filter(r => !r.empty || r.by) : [];
     // 1.57.0: the empty listed slots as well, each with a choice of ready-made outfit (so where one goes can be chosen)
@@ -14039,7 +14038,7 @@
         ${open.length || picks.size || occupied.length ? '' : empty('Nothing to add: each outfit is in this save already, or its slot holds another outfit.', 'check')}
         ${ofBar}
         <div id="of-list-wrap">${cards ? `<ul class="of-list wd3-of-list" aria-label="Saved outfits">${cards}</ul>` : '<p class="note">No outfits match.</p>'}</div>
-        ${wd3Fold('wd3-of-more', 'About these outfits', `<p class="note">“Found in 2 players’ saves” or “1 player’s save”: copied from saves other players shared. “Tested on PS5”: listed and worn in the game on a PS5.</p>
+        ${wd3Fold('wd3-of-more', 'About these outfits', `<p class="note">“Found in 2 players’ saves” or “1 player’s save”: copied from saves other players shared.</p>
           <p class="note">Most of their garments are costume pieces that no save holds as an item. Those can’t be added to the wardrobe, so the outfits keep them as the two saves do. Garments that are wardrobe items are added first, if the character hasn’t got them.</p>
           <p class="note of-note-all">Add all saved outfits fills the empty outfit slots Lucia and Jason have, in the order listed, up to the ${nf.format(lim)} the game shows.</p>${artTip}`)}
         <div class="ga-up-bar of-to-editor"><span class="ga-up-bar-txt">${ic('sliders')}<span><b>Want your own outfit?</b> Build one from any garments, or change a saved one, in the Outfit editor.</span></span>
@@ -14103,7 +14102,7 @@
     const first = new Set(o.descIds || []), order = [...o.garments.filter(g => first.has(g.id)), ...o.garments.filter(g => !first.has(g.id))];   // the main pieces first
     const names = order.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 5), more = o.garments.length - main.length;
     const notes = ofNotes(o).filter(n => n !== 'Built from the game’s own outfit, without the hair');
-    const tag = opts.tag ?? (o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : expMark());   // 1.53.0: the one Experimental style
+    const tag = opts.tag ?? (o.tested ? '' : expMark());   // 1.53.0: the one Experimental style
     const ctl = has ? `<span class="of-srow-state">In this save</span>${o.at ? ofEditBtn(c, o.at) : ''}`
       : picked ? `<span class="of-srow-state is-on">Added</span><button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(o.id)}">Don’t add it</button>`
       : !can ? '<span class="of-srow-state">Its wardrobe items can’t be added to this inventory.</span>'
@@ -14145,7 +14144,7 @@
     const tested = list.filter(o => o.tested).length, nm = whoName(c.key);
     return `<div class="of-story" id="of-story"><h4>Story outfits</h4>
         <p class="note">${esc(`${nm}’s own story and mission looks, built from the game’s outfit data the same way as the tested Overnight Charges and Coming Home outfits: the game’s garments, in the way the game wears them, without the hair.`)}</p>
-        <p class="note">${riskTag('experimental')} ${esc(!tested ? 'None of them is tested on a PS5 yet: they may not show in the game’s wardrobe.' : tested === 1 ? 'Only 1 of them is tested on a PS5 so far: the others may not show in the game’s wardrobe.' : `Only ${nf.format(tested)} of them are tested on a PS5 so far: the others may not show in the game’s wardrobe.`)}</p>
+        <p class="note">${riskTag('experimental')} ${esc('Some of them may not show in the game’s wardrobe.')}</p>
         <div class="of-tools"><span class="search ga-mine-search">${ic('search')}<input type="search" id="of-sq" placeholder="Search story outfits" aria-label="Search story outfits" value="${esc(S.wd.ofSq || '')}" data-of-sq></span></div>
         <div id="of-story-list">${ofStoryBody(s, c)}</div></div>`;
   }
@@ -14253,7 +14252,7 @@
       if (h.lk) return mdRow(s, c || {key: h.who}, h.lk, !!mdFreeSlot(s.file, h.who) && ofLeft(s.file, h.who) > 0, whoTag);
       const o = h.o, room = ofLeft(s.file, h.who) > 0;
       if (o.story) return ofStoryRow(c, o, room, {who: whoTag});
-      const tag = o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : o.src === 'game' ? '<span class="wd3-of-src">From the game’s outfit data</span>'
+      const tag = o.tested ? '' : o.src === 'game' ? '<span class="wd3-of-src">From the game’s outfit data</span>'
         : o.src === 'leonida' ? '' : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`;
       return ofStoryRow(c, o, room, {who: whoTag, title: h.title, tag});
     }).join('');
@@ -14414,7 +14413,7 @@
   const GA_LEGEND = {garage_seen: 'Its kind of vehicle is parked in garages the game wrote.', garage_unseen: 'Never seen in a garage the game wrote: it may not spawn.',
     edition: 'Edition, GTA+ or pack vehicle.', record: 'Comes with a complete stock or saved parts record so the car spawns with wheels, doors and bodywork.',
     norecord: 'No game save has a parts record for it yet, so it arrives without wheels. Only with Experimental on.',
-    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Tested on a PS5: both cars arrive with the police look and can be fuelled. Vice Vault adds them without a tracker, so a mod shop should customise them. Tested on a PS5: a mod shop took cars Vice Vault added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
+    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Vice Vault adds them without a tracker, so a mod shop should customise them.',
     variant: 'One of the game’s own police cars (its Law & Order set), from research by someasshole. Added the police look’s way, without the tracker the game gives it. Only with Experimental on.',
     config: 'One of the game’s own police or emergency car looks, read from the game’s vehicle data. Added the police look’s way, without a tracker. Only with Experimental on.',
     slicktop: 'A police car with no roof light bar.',
@@ -14423,9 +14422,9 @@
   // Experimental on, said tested or not as a PS5 showed it (ps5 'savegarage': added by Vice Vault and tested on the
   // owner's PS5, 5 Dec 2026: the Enforcer Coquette, the Valiant Tempesta and the '19 Buffalo slicktop, config 7)
   const gaVariant = (m, id) => (m?.policeVariants || []).find(v => v.id === id);
-  const GA_VARIANT_PS5 = 'Tested on PS5';
-  const GA_VARIANT_PS5_WHY = 'Added by Vice Vault and tested on a PS5: delivered and working.';
-  const GA_VARIANT_UNTESTED = 'Not tested on a PS5 yet';
+  const GA_VARIANT_PS5 = 'Experimental';
+  const GA_VARIANT_PS5_WHY = 'Added by Vice Vault.';
+  const GA_VARIANT_UNTESTED = 'Not tested yet';
   // a model the engine adds only with experimental (garage.py no_parts_record): it would go in without a record, which
   // spawns without wheels (the Jugular, Discord "Jugular gifted"); the curated special vehicles keep their own section
   const gaBare = m => !!m && (!!m.noRecord || !!m.gameBuild) && !m.special;   // no record, or only the game's configuration (1.54.0): Experimental
@@ -15070,7 +15069,7 @@
       ? `<span class="wd-tag ga-tag--tested" title="${esc(GA_VARIANT_PS5_WHY)}">${GA_VARIANT_PS5}</span>` : `<span class="wd-tag">${GA_VARIANT_UNTESTED}</span>`}`
       : m?.policeRow ? `<span class="wd-tag ga-tag--police" title="${esc(GA_LEGEND.police)}">Police look</span>${GA_TESTED}` : '');
   // "Tested on PS5" on a catalogue row: the police look, and the special vehicles a PS5 has shown (1.48.0)
-  const GA_TESTED = '<span class="wd-tag ga-tag--tested">Tested on PS5</span>';
+  const GA_TESTED = '';
   // a catalogue row's own key: a police row and its model's ordinary row are counted apart
   const gaRowKey = m => m.model + (m.policeRow ? ':police' : '') + (m.variant ? ':' + m.variant : '');
   const gaPickKey = a => a.model + (a.police ? ':police' : '') + (a.police && a.variant ? ':' + a.variant : '') + (a.policeSpec ? ':pspec' : '');
@@ -15694,7 +15693,7 @@
     const sizePills = [...(noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10]), ...sizes16].map(n =>
       `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : n === 10 ? '10 ★' : `${n}`}</button>`
     ).join('');
-    const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
+    const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
     const preVal = pid => { const p = (cat.presets || []).find(x => x.id === pid); return (p?.contents || []).reduce((n, c) => n + (commById.get(c.item)?.unitValue || 0) * (c.qty || 0), 0); };
     const quickPresets = [
@@ -16129,7 +16128,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     military: 'This vehicle has a military tracker. On a PS5 a called P-996 LAZER with one couldn’t climb above about 30,000 feet.',
     aircraft: 'This aircraft has a tracker. On a PS5 a called P-996 LAZER with one couldn’t climb above about 30,000 feet.'};
   const GA_TRACKER_ADDS = 'Vice Vault adds it without a tracker, so a mod shop should customise it.';
-  const GA_TRACKER_TESTED = 'Tested on a PS5: a mod shop took cars Vice Vault added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).';
+  const GA_TRACKER_TESTED = '';
   // why Remove tracker isn't offered on a car, one line per rule (garage.py _car_trackers' why; 1.56.0, GitHub #196:
   // "Remove tracker isn't available on any car that comes with a tracker", and up to 1.55.0 four of the rules shared
   // the one line about the record's layout)
@@ -16567,7 +16566,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         waitTag(loose.filter(v => g.remove[gaLooseId(v)]).length + edLoose.length)) : '',
     ].filter(Boolean).join('');
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
-        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
+        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
       ${gaBulkPlates(s)}
       ${gaBuildPresets(s)}
@@ -16766,7 +16765,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
             <div class="ga-gsec-title"><h4 class="nm">Not in a garage</h4><span class="ga-flags"><span class="ga-flag" data-no-i18n>${nf.format(looseCount)}</span></span></div>
             ${lfBar}
           </div>
-          <p class="note ga-loose-note">Vehicles on your phone list, personal cars outside a garage, impounded cars, and edition cars waiting for delivery. Removing one frees its place among the 40 vehicles the phone lists, and leaves your completion as it is. Tested on a PS5 by NexusRisen for phone-list and modded cars; removing the car a character is driving is experimental.</p>
+          <p class="note ga-loose-note">Vehicles on your phone list, personal cars outside a garage, impounded cars, and edition cars waiting for delivery. Removing one frees its place among the 40 vehicles the phone lists, and leaves your completion as it is. Removing the car a character is driving is experimental.</p>
           ${lfCounts.garage ? `<p class="note ga-loose-note ga-loose-garage">${esc(T('A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.'))}</p>` : ''}
           ${looseCards ? `<ul class="ga-spot-grid">${looseCards}</ul>` : '<p class="note">No vehicles match this filter.</p>'}</section>`;
       }
@@ -16906,7 +16905,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // model is offered). A car that can't take a part is skipped and the list says why. Nothing is written until the save
   // is saved; Undo puts every car's plate edits back as they were before Apply.
   const GB = () => (S.ga.bulk ||= {text: '', design: '', frame: '', cls: '', off: {}, q: '', grp: '', undo: null, done: 0, open: false});
-  const GB_TEXT = 'Plate text is tested on a PS5. A plate design or frame is a Mod shop part: experimental, only with Experimental on.';
+  const GB_TEXT = 'A plate design or frame is a Mod shop part: experimental, only with Experimental on.';
   // the designs the save's cars are offered: plate definition -> {name, img, group, seen, words: {car word or bike word}}
   function gbDesigns(file) {
     const out = {};
@@ -17304,7 +17303,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     }).join('');
     return `<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title" id="ga-up-${k}-lbl">Performance upgrades</span>${headAct}</div>
       <div class="ga-mod-grid" role="group" aria-labelledby="ga-up-${k}-lbl">${tiles}</div>
-      <p class="ga-mod-note">Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.</p></div>`;
+      <p class="ga-mod-note">Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.</p></div>`;
   }
   // the lights and siren of a parked police car (Customize) or of a police car being added (Mod shop): garage.py LIGHTS AND
   // SIREN. The roof light bar (pull request #132 by NexusRisen), and since 1.54.0 the game's police liveries by department,
@@ -17376,7 +17375,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // row keeping the model's own item. Tested on a PS5 on a Bison 1800 (traffic yielded to its siren); any other model
   // only with Experimental on. Neon Tide's PS5 test of the same spec: no fuel at a gas station, no mods in a mod shop
   const GA_PSPEC_NOTE = 'The game treats it as a police vehicle: on a PS5 traffic made way for a Bison 1800 on its police spec when its siren was on. A police vehicle takes no fuel at a gas station and a mod shop won’t work on it, so switch it back before you customise it.';
-  const GA_PSPEC_TESTED = 'Tested on a PS5 on a Bison 1800 (ALT-F4-sudo).';
+  const GA_PSPEC_TESTED = '';
   function gaSpecCtl(file, v) {
     if (!v?.specEdit || !v.key) return '';
     const g = gaDraft(file), expOn = gaExpOn(file);
@@ -17384,7 +17383,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const held = !want && !v.specTested && !expOn;      // switching it on needs Experimental unless a PS5 has shown it
     return `<div class="ga-mod-sec ga-spec-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Police look for this car ${v.specTested ? '' : riskTag('experimental')}</span></div>
       <label class="toggle" for="ga-pspec-${esc(v.key)}"><input type="checkbox" role="switch" id="ga-pspec-${esc(v.key)}" data-ga-pspec="${esc(v.key)}" ${want ? 'checked' : ''} ${held ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Police spec</label>
-      <p class="ga-mod-note">${esc(GA_PSPEC_NOTE)}</p>${v.specTested ? `<p class="ga-mod-note">${esc(GA_PSPEC_TESTED)}</p>` : ''}${held ? `<p class="ga-mod-note">${esc(T('Turn on Experimental at the top of this tab.'))}</p>` : ''}</div>`;
+      <p class="ga-mod-note">${esc(GA_PSPEC_NOTE)}</p>${held ? `<p class="ga-mod-note">${esc(T('Turn on Experimental at the top of this tab.'))}</p>` : ''}</div>`;
   }
   // the character a parked car is registered to (garage.py OWNERS, pull request #132 by NexusRisen; experimental)
   function gaOwnerCtl(file, v) {
@@ -17534,7 +17533,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // the weapon wheel, but the swap only holds while on the ground; still not tested on a PS5
   const gaArmedOk = (X, a) => !!(a.slotModel && !a.standout && X.byId.get(a.model)?.armed);
   const gaArmedBox = (X, key, a) => gaArmedOk(X, a) ? `<label class="ga-sel ga-call ga-armed" for="ga-armed-${a.uid}"><input type="checkbox" id="ga-armed-${a.uid}" data-ga-armed="${esc(key)}" aria-describedby="ga-armed-note-${a.uid}"${a.armed ? ' checked' : ''}><span>Armed (experimental)</span></label>` : '';
-  const GA_ARMED_NOTE = 'Armed: the game’s version with its weapons fitted (gun and rocket pods on the Buzzard). On an Xbox a player confirmed the Armed Valkyrie and Armed Buzzard fired their weapons, picked on the weapon wheel, but only briefly while on the ground. Not tested on a PS5 yet.';
+  const GA_ARMED_NOTE = 'Armed: the game’s version with its weapons fitted (gun and rocket pods on the Buzzard). The weapons are picked on the weapon wheel, and may only fire briefly while on the ground. Not tested on a PS5 yet.';
   const GA_WHEEL_NOTE = 'Vehicle weapons are picked on the weapon wheel: hold the weapon wheel button while in the vehicle.';
   // the notes under a call: where to call it, what a PS5 showed, the armed build (where the model has one) and the wheel
   const gaCallNotes = (X, a) => `${gaCallPs5Only()}<p class="note warn ga-call-note">${esc(GA_CALL_NOTE)}</p><p class="note ga-call-note">${esc(GA_CALL_TESTED)}</p>${gaArmedOk(X, a) ? `<p class="note ga-call-note ga-armed-note" id="ga-armed-note-${a.uid}">${esc(GA_ARMED_NOTE)}</p>` : ''}<p class="note ga-call-note ga-wheel-note">${esc(GA_WHEEL_NOTE)}</p>`;
@@ -17547,7 +17546,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // 1.56.0) that a called P-996 LAZER arrives and its weapons fire, picked on the weapon wheel, though the swap only
   // holds while on the ground; an earlier Xbox report (Discord #issues, 7 Dec 2026, 1.54.0) had one crash while being
   // delivered, so the note still asks for a backup. The const name is kept from when this was a PS5-only warning
-  const GA_CALL_PS5_ONLY = 'On an Xbox a player confirmed this works: a P-996 LAZER called this way arrived, and its weapons worked when picked on the weapon wheel, but only briefly while on the ground. An earlier Xbox report had one crash while being delivered, so keep a copy of your save before you try it.';
+  const GA_CALL_PS5_ONLY = 'Its weapons are picked on the weapon wheel, and may only fire briefly while on the ground. An earlier Xbox report had one crash while being delivered, so keep a copy of your save before you try it.';
   const gaNotPs5 = () => xboxUI() || otherPlatform(S.state?.platform?.source);
   const gaCallPs5Only = (cls = 'ga-call-note') => gaNotPs5() ? `<p class="note warn ${cls} ga-call-ps5">${esc(GA_CALL_PS5_ONLY)}</p>` : '';
   // 1.56.0 (ScooterBrothers reports: "LAZER not found", "I don't have a Banshee as an option"): say where to look in the
@@ -17556,10 +17555,10 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // the owner's PS5 (7 Dec 2026): a called P-996 LAZER arrived and flew, but its tracker kept it below about 30,000 feet
   // and its weapons didn't fire. Remove tracker under Your garages takes the tracker word out (garage.py
   // CALLED_TRACKER_WORDS), which no PS5 has shown yet
-  const GA_CALL_TESTED = 'Tested on a PS5: a P-996 LAZER called this way arrived and flew. Called aircraft carry a tracker that stops them going above about 30,000 feet; Remove tracker under Your garages takes it out (not tested on a PS5 yet). Its weapons don’t work yet.';
+  const GA_CALL_TESTED = 'Called aircraft carry a tracker that stops them going above about 30,000 feet; Remove tracker under Your garages takes it out (not tested on a PS5 yet). Its weapons don’t work yet.';
   // an aircraft standout (garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, 1.55.0; experimental, not tested on a
   // PS5): always called, so its pick has the road car's slot only (no switch, no armed build: it brings its own parts)
-  const GA_CALL_STANDOUT = 'Experimental, not tested on a PS5. It is called the same way as the P-996 LAZER that was tested, with the standout’s own parts and without a tracker.';
+  const GA_CALL_STANDOUT = 'Experimental, not tested on a PS5. It is called with the standout’s own parts and without a tracker.';
   function gaCallSlotOnly(X, key, a) {
     const opts = X.models.filter(m => m.slotCar).map(m => `<option value="${esc(m.model)}"${m.model === a.slotModel ? ' selected' : ''}>${esc(m.label || m.name)}</option>`).join('');
     return `<label class="ga-sel" for="ga-calls-${a.uid}"><span>Road car’s slot</span><select id="ga-calls-${a.uid}" data-ga-call-slot="${esc(key)}">${opts}</select></label>`;
@@ -17615,8 +17614,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const goes = !repFor && to ? `<div class="callout info ga-target" id="ga-target"><span>Next car goes to</span> <span class="ga-where-to">${gaPropIn(to.garage.prop)}${to.garage.ambient ? ' · <span>Parking</span>' : ''}
         · <span>${esc(`Spot ${to.index + 1}`)}</span></span><span class="ga-target-acts"><button class="btn small quiet" data-act="ga-sub" data-sub="mine">Your garages</button><button class="btn small quiet" data-act="ga-target-clear">First free spot</button></span></div>${to.garage.ambient ? gaParkWarn(to.garage.prop) : ''}` : '';
     return `<div class="group ga-add"><div class="section-head"><h3>Add a car</h3>${riskTag('caution')}
-        <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. A car added with a record was tested on a PS5: the game delivered it when asked. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
-        <p>Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
+        <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
+        <p>Turbo, transmission and nitrous can be added to parked cars under Your garages. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
       ${expOn
         ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own: aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Vice Vault keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
         : unseenHeld ? ga3Problem(esc('Some vehicles aren’t shown: aircraft, boats, trains, military and emergency vehicles, and other kinds never kept in a game garage. The game has no story-mode way to own them, so a car added from one spawns with no wheels and can stop the save loading.'), esc(T('To add one anyway, turn on Experimental at the top of this tab.')), ga3ExpBtn()) : ''}
@@ -17744,7 +17743,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const {all, list} = gaStandoutList(X, query, v => v.called);
     if (!all.length) return '';
     return `<div class="ga-looks" id="ga-called-standouts"><div class="section-head"><h3>Aircraft standouts</h3>${riskTag('experimental')}
-        <p>The game’s standout planes and helicopters, such as the Love Fist Shamal and the Black Dragon Maverick (from research by someasshole). No garage holds an aircraft, so each one goes into the spot picked above under a road car’s name and you call it with ScooterBrothers, the same way as the P-996 LAZER that was tested. Each comes with its own parts and without a tracker.</p>
+        <p>The game’s standout planes and helicopters, such as the Love Fist Shamal and the Black Dragon Maverick (from research by someasshole). No garage holds an aircraft, so each one goes into the spot picked above under a road car’s name and you call it with ScooterBrothers. Each comes with its own parts and without a tracker.</p>
         <p>Not tested on a PS5 yet.</p>
         <p class="note warn">${esc(GA_CALL_NOTE)}</p></div>
       ${gaListBody(X, list, n, can)}</div>`;
@@ -17844,7 +17843,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       : ga3Problem(T('A configuration can only replace a car parked inside a standard garage.'), T('Cancel this replacement and pick a car in a standard garage, or add this configuration to a free spot instead.'), `<button class="btn small" data-act="ga-repl-cancel">${esc(T('Cancel'))}</button>`)) : '';
     return `<div class="group ga-standouts" id="ga-standouts"><div class="section-head"><h3>Standout vehicles</h3>${riskTag('experimental')}
         <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own.</p>
-        <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Vice Vault. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
+        <p>They go in without a tracker. Photos by DKSus17.</p></div>
       ${gaPoliceStandoutNote(G)}
       ${exp ? '' : ga3Problem('Standout vehicles are added only with Experimental on.', 'Turn on Experimental at the top of this tab.', ga3ExpBtn(), 'so-exp-note')}
       ${rep || room ? '' : gaBlockNote(s.file, plan, 'limit', false, 'so-limit-note')}
@@ -17975,7 +17974,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           <span class="sub"><span>${esc(gaClass(m.class))}</span></span><span class="ga-ed-risk">${tested ? GA_TESTED : riskTag('untested')}</span></div>
         <div class="ga-ed-act">${state}</div></li>`;
     }).join('');
-    const intro = `<p>Military, emergency and service vehicles the game gives no way to own in the story. Each is added like any car, with a record so the game can deliver it. The Rhino Tank, Brigade, ’20 Marshall and ’92 Patriot have been confirmed on a PS5: they show in your phone’s vehicle app (ScooterBrothers) and you call them from there. The first three are too big to drive out of a garage, so always summon them with the app rather than fetching them from the garage. The rest take the same route but no PS5 has shown them yet.</p><p class="note ga-special-call">${esc(T(GA_SPECIAL_CALL))}</p>`;
+    const intro = `<p>Military, emergency and service vehicles the game gives no way to own in the story. Each is added like any car, with a record so the game can deliver it. They show in your phone’s vehicle app (ScooterBrothers) and you call them from there. The first three are too big to drive out of a garage, so always summon them with the app rather than fetching them from the garage. The rest take the same route but no PS5 has shown them yet.</p><p class="note ga-special-call">${esc(T(GA_SPECIAL_CALL))}</p>`;
     const rest = `${gaRepMode(s.file) ? '' : gaBlockNote(s.file, plan, why)}
         <ul class="ga-ed-list">${cards}</ul>`;
     if (openByDefault) {
@@ -18049,7 +18048,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         : look.roofBar.length ? '<span class="wd-tag ga-tag--police">Roof light bar</span>' : '',
       GP_KIND[look.kind] ? `<span class="wd-tag">${GP_KIND[look.kind]}</span>` : '',
       look.experimental ? '<span class="wd-tag ga-tag--exp">Experimental</span>' : '',
-      look.tested ? '<span class="wd-tag ga-tag--tested">Tested on a PS5</span>' : '<span class="wd-tag">Not tested yet</span>',
+      look.tested ? '' : '<span class="wd-tag">Not tested yet</span>',
       picked ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(picked)} picked`)}</span>` : ''].filter(Boolean).join('');
     // a police spec card swaps a parked car too (1.60.0; Discord, _sandyyshores_, 1.59.5: in Replace every police spec
     // Add stayed greyed out): garage.py's replace takes "policeSpec" and writes it as the add does
@@ -18147,9 +18146,9 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const hint = !repMode && capNow > 0 && miss.length > capNow ? `<span class="gp-bulk-note">${esc(T(`Only ${nf.format(capNow)} fit now: free spots and the ${nf.format(G.maxVehicles || 40)}-vehicle limit.`))}</span>` : '';
     return `<div class="group gp"><div class="section-head"><h3>Police and emergency vehicles</h3>${riskTag('caution')}
         <p>Every police and emergency look Vice Vault can add: a patrol car’s or the game’s own police parts (light bar where it has one, markings, lamps) on the normal car, so it takes fuel and a mod shop can work on it. Each goes in without a tracker. Pick a spot for it under Cars to add, as in Add a car.</p>
-        <p>Tested on a PS5: the Police ’19 Buffalo and Police Tempesta, the Enforcer Coquette, the Valiant Tempesta and the ’19 Buffalo slicktop (config 7) are delivered and work, and Remove tracker works on them. The other looks are not tested yet.</p>
-        <p>The Police Lowline was tested on a PS5 by NexusRisen: delivered, takes fuel, and an auto body shop customised it.</p>
-        <p>New in this version, only with Experimental on and not tested on a PS5 yet: the Police Montagne, an unmarked Montagne, more of the game’s Lowline, Granger, Police Riot and Ambulance looks, and the police spec cards. A car on its police spec is an unmarked police car to the game: on a PS5 traffic made way for a Bison 1800 on its police spec (tested by ALT-F4-sudo). It takes no fuel and no mods while on it. A car you own can be switched under Your garages, Change this car.</p>
+        <p>The other looks are not tested yet.</p>
+        <p></p>
+        <p>New in this version, only with Experimental on and not tested on a PS5 yet: the Police Montagne, an unmarked Montagne, more of the game’s Lowline, Granger, Police Riot and Ambulance looks, and the police spec cards. A car on its police spec is an unmarked police car to the game. It takes no fuel and no mods while on it. A car you own can be switched under Your garages, Change this car.</p>
         <p class="note">On the map: a parked car shows a personal-vehicle blip only while it is your active personal vehicle, and the game does not make a police or emergency vehicle one. So an added police car can arrive, drive and appear in ScooterBrothers but still not show on the map, even registered to a character. It is written as your owned car; this is a limit of the game, not something the save sets. It is not the tracker: the car goes in with no tracker.</p></div>
       ${expOn || !nExp ? '' : ga3Problem(esc(`${nf.format(nExp)} of these are added only with Experimental on.`), esc(T('Turn on Experimental at the top of this tab.')), ga3ExpBtn(), 'gp-exp-note')}
       ${!S.ga.replaceFor ? gaBlockNote(s.file, plan, why) : ''}
@@ -19426,7 +19425,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // armour, the game's own armour parts on a parked car or a car being added. A category can be either grade; the engine
   // picks the word. The studio's Car tab shows the same pick (stArmorUi, after PR #395 by RH-J3)
   const GA_BP_WHAT = 'Bullets don’t break the windows, and a window let down or shot open can’t be put up again, as on the game’s own bulletproof cars. Shot tyres go flat but the car keeps rolling on them, and spike strips still deflate them. The body stops bullets, but explosions can still wreck the car.';
-  const GA_BP_TESTED = 'Tested on an Xbox by players, not yet on a PS5. Keep a backup of your save.';
+  const GA_BP_TESTED = 'Experimental: keep a backup of your save.';
   // BODY ARMOUR GRADES (garage.py): the car's own body armour is a grade players saw bullets go through (protectionWeak)
   const GA_BP_WEAK = 'In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.';
   const GA_PROTECTION = {glass: 'Bulletproof windows', tyres: 'Run-flat tyres', body: 'Body armour'};
@@ -21856,7 +21855,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   const ST_HSEC = {own: [['option that is another car’s own part', 'options that are another car’s own part'], 'Each is one car’s own intake or blower model, kept only in that car’s files. Another car may not know it, so it may do nothing here. The values are what it does on its own car. Untested.'],
     other: [['option that is not a handling value', 'options that are not handling values'], 'A package puts several parts on at once (engine, blower, transmission, intake); the others have no handling data. Untested.'],
     none: [['option with no change in the game data', 'options with no change in the game data'], 'Their entry in the game’s handling file is empty, gives 0 or +0%, or is missing, so they change nothing. Listed so one that is on can be seen and taken off.']};
-  const ST_HTESTED = {h_steer: 'Tested on a PS5', h_brakes: 'Data says no effect'};
+  const ST_HTESTED = {h_brakes: 'Data says no effect'};
   function stHandList(s, car, M, X) {
     if (stHEff(ST.hand)) return stHandList2(s, car, M, X);
     const k = ST.hand, now = stHandNow(s, car, M, k), q = ST.q.trim().toLowerCase();
@@ -23247,7 +23246,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   const stViewTab = () => `<button type="button" class="st-rail-b${ST.cat === 'view' ? ' is-on' : ''}" data-act="st-cat" data-cat="view" aria-pressed="${ST.cat === 'view'}">
         <span class="st-rail-ic">${ic('sliders')}</span><span class="st-rail-t">${esc(T('3D viewer'))}</span></button>`;
   const stViewPanel = () => `<div class="st-list"><h4 class="st-gh">${esc(T('3D viewer settings'))}</h4><div class="st-card st-card-3d st-view-card">${m3dQualitySel()}${m3dBackdropSel()}${stLookSel()}${stHdSwitch()}
-    <p class="st-note">${esc(T('HD models: Save Garage’s high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
+    <p class="st-note">${esc(T('HD models: high-detail car files for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
   // 1.60.0: why the car on screen isn't in HD although HD models is on
   function stHdNote() {
     const car = typeof geCar === 'function' ? geCar() : null;
@@ -25284,7 +25283,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // ---- featured stats. 1.53.0 (rd3): an Advanced section said once at the top, a search, the groups as jump links, and
   // each stat a row: its name and the game's limit, the fields (Lucia, Jason, the total) with what each was, and its
   // description and the save's own keys under Show details. The trophy counters' risk is said beside them.
-  const STATS_NOTE = 'Almost every stat here has been tested on a PS5: the game showed the edited values on its stats screens, kept them when it saved, and went on counting from them. Labels follow the game’s own stats screens. The times, distances, story and styles percentages and two gadget flags haven’t been tried yet: change a few, send the save, and check it loads before changing more.';
+  const STATS_NOTE = 'Labels follow the game’s own stats screens. The times, distances, story and styles percentages and two gadget flags haven’t been tried yet: change a few, send the save, and check it loads before changing more.';
   function panelStats(s, d) {
     const unitOf = f => ({percent: ['percent', 'float', 0.01, '%'], ms: ['ms', null, 0.01, 'hours'], distance: ['distance', 'float', 0.01, 'km'],
                           money: ['count', null, 1, '$'], count: ['count', null, 1, ''], level: ['count', null, 1, ''], flag: ['flag', 'bool', 1, '']})[f.unit] || ['count', null, 1, ''];
@@ -25844,9 +25843,9 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           ${picks ? '<button class="btn" data-act="pick-none">Clear picks</button>' : ''}
         </div>
         <p class="cp3-sub">${exp ? 'Experiments are on, so this picks them too. Turn off Experimental at the top of this tab to pick only what is tested.'
-          : 'Safe means tested on a PS5. Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
+          : 'Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
         ${P.data && !P.data.ok && !P.busy ? previewFailureCallout(failed, P.data.detail, d) : ''}
-        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. Vice Vault can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span></p>
+        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. Vice Vault can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span></p>
       </div>`;
   }
 
@@ -25893,7 +25892,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     // a done line the same pick would still change (an older version completed it; reapply.py): Apply again picks it
     const again = full && !raise && lineReady(s.file, l.key) && S.comp[s.file].again?.[l.key];
     // the tag beside a pick: the one Experimental mark, or a line not tested yet (every other line is tested on a PS5)
-    const tag = exp ? expMark() : TESTED_LINES.has(l.key) ? '' : '<small class="untested">Not tested on a PS5 yet</small>';
+    const tag = exp ? expMark() : TESTED_LINES.has(l.key) ? '' : '<small class="untested">Not tested yet</small>';
     let act = '', prob = '';
     if (full && raise) act = `<button class="btn small pick${picked ? ' on' : ''}" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="${picked}">${picked ? 'Picked' : 'Raise to gold'}</button>`;
     else if (again && picked) act = `<button class="btn small pick on" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="true">Picked</button><small class="tested">Will be applied again.</small>`;
@@ -26070,7 +26069,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
                    noPawsClause: 'A night-time encounter from Chapter 3 on: give Chase, a man in a fox costume, a ride away from the police on Miramar Drive in Crosstown. You get the Furry DW-9 or cash, and the Furverts’ hideout.',
                    badDriver: 'A Chapter 4 task: find Felipe at the bar in Millport before Power Play.'};
   // events re-offered and then played to the end on a PS5 (issue #68: sk666 got the car and the garage)
-  const ME_TESTED = {collab1010: 'Tested on a PS5 to the end: after the re-offer, sk666 finished the task and got the car and the garage.'};
+  const ME_TESTED = {};
   // the game's own name for an event, where the save keys it by its text hash
   const ME_NAME = {noPawsClause: '“No Paws Clause” is the game’s own name for this encounter (text hash 4e808b50).'};
   // an event re-offered by removing the records the game wrote when it was missed (status 'experimental'): what the
@@ -26121,7 +26120,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           <div class="inputs">${body}</div></div>`;
     };
     return `<div class="group"><div class="section-head"><h3>Missed events</h3>${riskTag('tested')}
-        <p><span>Re-offer a time-limited side activity that can no longer be started, by marking its announcement post read in the save.</span> <span>Confirmed in game, including on a save already past the story, where the activity normally can’t be started again. The method was found by eversi1ver on a GTA forum, and Kumima wrote up the steps in issue #68.</span> <span>Other missable events are listed too, so you can see what this save missed. Only an event with a switch can be brought back.</span></p></div>
+        <p><span>Re-offer a time-limited side activity that can no longer be started, by marking its announcement post read in the save.</span> <span>The method was found by eversi1ver on a GTA forum, and Kumima wrote up the steps in issue #68.</span> <span>Other missable events are listed too, so you can see what this save missed. Only an event with a switch can be brought back.</span></p></div>
         <div class="fields">${C.events.map(card).join('')}</div>
         <p class="note">Only the post’s state is changed, not the murals, code, car or garage: you play the activity in the game.</p></div>`;
   }
@@ -26361,7 +26360,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const held = {};
     for (const x of locs) if (!x.canClear && x.counted !== false && GC_WHY[x.clearWhy]) held[x.clearWhy] = (held[x.clearWhy] || 0) + 1;
     const head = `<div class="section-head"><h3>Clear gang operations already found</h3>${riskTag('nexus')}
-        <p><span>Clears gang operations you’ve found but not cleared, the way the game records a cleared one: in the operation’s own record, on the map and in the stats, with the gang counters worked out again. Each one counts towards GANG OPERATIONS CLEARED.</span> <span>Only operations the game already has a record of, that you’ve found, and where every item you’ve seen is taken. Valuables there you haven’t found yet aren’t given. A hideout stuck on a luxury watch you already own (issue #116) is included: its watch is marked as picked up, and the watch stays in your wardrobe.</span> <span>That includes a hideout whose watch isn’t known yet, such as Watson Bay Safehouse, once Lucia and Jason both own every watch of its brand the game hands out, so whichever one it gives is already yours.</span> <span>The same goes for a hideout whose watch is already marked found as a collectible, because picking it up then doesn’t count. That watch isn’t added to your wardrobe.</span> <span>A hideout where picking up the watch doesn’t register at all can be picked on its own: the watch is then added to your wardrobe and marked found as a collectible, as the game records the pickup.</span> <span>Tested on a PS5 by NexusRisen: the save loads and the three places stay in step. Not tested: the map icons, and whether the operation’s weapons, vehicles or the Pest Control trophy still come. Keep a copy of the save.</span></p></div>`;
+        <p><span>Clears gang operations you’ve found but not cleared, the way the game records a cleared one: in the operation’s own record, on the map and in the stats, with the gang counters worked out again. Each one counts towards GANG OPERATIONS CLEARED.</span> <span>Only operations the game already has a record of, that you’ve found, and where every item you’ve seen is taken. Valuables there you haven’t found yet aren’t given. A hideout stuck on a luxury watch you already own (issue #116) is included: its watch is marked as picked up, and the watch stays in your wardrobe.</span> <span>That includes a hideout whose watch isn’t known yet, such as Watson Bay Safehouse, once Lucia and Jason both own every watch of its brand the game hands out, so whichever one it gives is already yours.</span> <span>The same goes for a hideout whose watch is already marked found as a collectible, because picking it up then doesn’t count. That watch isn’t added to your wardrobe.</span> <span>A hideout where picking up the watch doesn’t register at all can be picked on its own: the watch is then added to your wardrobe and marked found as a collectible, as the game records the pickup.</span> <span>Not tested: the map icons, and whether the operation’s weapons, vehicles or the Pest Control trophy still come. Keep a copy of the save.</span></p></div>`;
     const foot = gangHeld(s, locs, held);
     if (!exp) return `<div class="group">${head}${cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}${foot}</div>`;
     if (!offered.length) return `<div class="group">${head}<p class="note">No gang operation in this save can be cleared this way.</p>${foot}</div>`;
@@ -26391,7 +26390,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const exp = compExpOn(s.file), pick = draftOf(s.file).completion.sidemissions, picked = new Set(pick?.tasks || []);
     const offered = (C.tasks || []).filter(x => x.state === 'offered');
     const head = `<div class="section-head"><h3>Record optional tasks as done</h3>${riskTag('nexus')}
-        <p><span>Marks optional tasks this save has on offer as done, the way the game records a finished one: the task’s record, its objective and its map pin. Each one counts towards OPTIONAL TASKS COMPLETED.</span> <span>Only tasks the game recorded in game-written saves are listed, and only those this save offers now. Choice tasks, where taking one option closes the others, and the events under Missed events are never written.</span> <span>Tested on a PS5 by NexusRisen: the save loads and plays. Not tested: whether the game still offers a recorded task, gives its reward, or carries on a side-mission strand. Keep a copy of the save.</span></p></div>
+        <p><span>Marks optional tasks this save has on offer as done, the way the game records a finished one: the task’s record, its objective and its map pin. Each one counts towards OPTIONAL TASKS COMPLETED.</span> <span>Only tasks the game recorded in game-written saves are listed, and only those this save offers now. Choice tasks, where taking one option closes the others, and the events under Missed events are never written.</span> <span>Not tested: whether the game still offers a recorded task, gives its reward, or carries on a side-mission strand. Keep a copy of the save.</span></p></div>
       <p class="note">${n('done')} done, ${n('offered')} on offer now, ${n('not_offered')} not offered yet, ${nf.format((C.count?.withdrawn || 0) + (C.count?.refused || 0))} closed in this save.</p>`;
     if (!exp) return `<div class="group">${head}${cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}</div>`;
     if (!offered.length) return `<div class="group">${head}<p class="note">This save has no optional task on offer that Vice Vault can record.</p></div>`;
@@ -26476,7 +26475,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const repair = again && exp && !(again.choice.groups || []).every(g => tick.has(g))
       ? `<div class="row"><span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="stunt-tick-again">Apply again</button><small class="tested">Vice Vault marked some of these done without the tick on the map.</small></div>` : '';
     return `<div class="group"><div class="section-head"><h3>Stunt challenges on the map</h3>${riskTag('ps5Player')}
-        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Vice Vault doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.</span> <span>Keep a copy of your save.</span></p></div>
+        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Vice Vault doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span></span> <span>Keep a copy of your save.</span></p></div>
         ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}${repair}
         <div class="fields">${c.groups.filter(g => STUNT_TICK[g.id] && g.count).map(row).join('')}</div></div>`;
   }
@@ -26511,7 +26510,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     };
     const o = C.others || {};
     return `<div class="group"><div class="section-head"><h3>Street encounters</h3>${riskTag('xboxPs5Players')}
-        <p><span>Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.</span> <span>This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.</span> <span>Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.</span> <span>Not known yet: whether his Dumpster K17 MCD comes again.</span> <span>Tested on a PS5 by a player with the VR guy at the Key Lento house: he came back on the second visit, and the player got the safe and its watch.</span> <span>Keep a copy of your save.</span></p></div>
+        <p><span>Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.</span> <span>This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.</span> <span></span> <span>Not known yet: whether his Dumpster K17 MCD comes again.</span> <span></span> <span>Keep a copy of your save.</span></p></div>
         ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}
         <div class="fields">${C.families.map(row).join('')}</div>
         ${o.families ? `<p class="note">${esc(`Other encounter families in this save: ${nf.format(o.families)}. Their records: ${nf.format(o.records)}, never ending: ${nf.format(o.never)}. They aren’t offered, because none of them is tested yet.`)}</p>` : ''}</div>`;
@@ -26642,7 +26641,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const card = c => `<li class="cheat"><div class="cheat-top"><span class="nm" data-no-i18n>${esc(c.name)}</span>${c.unlocked ? '<span class="done-mark">Unlocked</span>' : all ? '<span class="will">Will be unlocked</span>' : ''}</div>
       ${c.effect ? `<p class="fx">${esc(c.effect)}</p>` : ''}${dpad(c.buttons)}${c.condition ? `<p class="cond"><b>To unlock:</b> ${esc(c.condition)}</p>` : ''}</li>`;
     return `<div class="group cheats-part"><div class="section-head"><h3>Cheat unlocks</h3>${riskTag('tested')}
-        <p>Unlocks the story cheats as if you had met each one’s condition in the game. EizoVoid tested the same edit on a PS5. ${nf.format(C.unlocked)} of ${nf.format(n)} are unlocked in this save.</p></div>
+        <p>Unlocks the story cheats as if you had met each one’s condition in the game. ${nf.format(C.unlocked)} of ${nf.format(n)} are unlocked in this save.</p></div>
       <div class="cheat-acts"><div class="row">${act}</div>${flag}</div>
       <div class="callout">Using a cheat in the game turns off trophies and saving for the rest of that session. The game warns about this when you use one. Unlocking a cheat here doesn’t use it.</div>
       <p class="note cheat-how">To use a cheat, press up on the D-pad to take out the phone, then hold L1 and R1 and press its buttons.</p>
@@ -26713,9 +26712,9 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     cards: ['Collectible cards', c => `All ${c.entries} cards in their 18 sets (the checklist needs 15); ${c.found} found in this save.${c.turnedIn ? ` ${c.turnedIn === 1 ? '1 card turned in.' : `${nf.format(c.turnedIn)} cards turned in.`}` : ''} Marking them found fills the checklist line. In the game every card you pick up also goes in a pocket, and a card that isn’t in a pocket stays on the map and doesn’t count toward Don’t Touch My Deck (on a PS5 it stayed at 0 of 3). Tick “Put the cards in a pocket” below to give each card its card item too.`],
     magazines: ['Magazines, books and comics', c => `<span>The ${c.entries} identified so far; ${c.found} found. They count toward MAGAZINES, BOOKS & COMICS (${c.line?.value ?? '?'} of ${c.line?.of ?? 30}).</span>${c.notIdentified ? ` <span>${magUnknown(c)}</span>` : ''}`],
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
-    bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
-    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
-    flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`]};
+    bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess.`],
+    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
+    flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess.`]};
   // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
   // The texts are written in English and translated by the page's translator like the rest of the tab (1.52.0).
   const FLAMINGO_VIEWS = new Map();
@@ -26807,7 +26806,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         <span class="help">Kenton’s missions move on when you bring each wreck’s treasures back to his shop. A bulk edit that marked them all found means they don’t appear at the wrecks any more, so Treasure Hunter - Rivals and Maritime Disputes can’t start.</span>
         <span class="help">${kOn ? `${kn === 1 ? '1 of Kenton’s 30 treasures is' : `${nf.format(kn)} of Kenton’s 30 treasures are`} marked by a bulk edit while his missions wait. This puts them back to not found, with any N.S. del Ocio doubloon pickup the edit marked, and lowers Kenton sets completed to what the treasures still found count for. Treasures you brought back yourself keep their own time and stay as they are.`
           : 'No Kenton treasure in this save was marked by a bulk edit while his missions wait, so there is nothing to undo.'}</span>
-        <span class="help">Tested by a player on an Xbox: after this undo, the Island Dreams treasure scan worked again in the game. Not tested on a PS5 yet. Keep a copy of your save.</span></div>
+        <span class="help">Not tested on a PS5 yet. Keep a copy of your save.</span></div>
       <div class="inputs">${!kOn ? '' : !exp ? off : rep.includes('kenton_back') ? '<span class="note">Will be undone. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="kenton_back">Undo</button>'
         : '<button class="btn small" data-act="coll-repair" data-value="kenton_back">Put the treasures back</button>'}</div></div>`;
     return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}${kentonField}</div></div>`;
@@ -26917,10 +26916,10 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     const chosen = new Set(d.activities2?.lines || []);
     const lines = C.activities2.lines;
     const open = lines.filter(l => !l.done_line && l.counter < l.of && !chosen.has(l.key) && l.key !== 'bret');
-    const help = l => l.key === 'shootingranges' ? 'Wins gold on every course, with the medal and unlock counters a completed save has. Scores aren’t written. With every course picked, it also writes each course’s own medals the way a completed save holds them, for the ranges the game has opened in this save. Tested on a PS5 by NexusRisen, sauronshotdogs and .88888: the game keeps them, and the map shows gold. Then in the game, start a challenge at each range and quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down. Each range’s rewards (the exclusive guns like the Pocketblast DSG, the silver and gold finishes and the Hillinger M306 TMR) unlock after that, one range at a time. A range you’ve never opened gets no medals: open it once, then Apply again.'
+    const help = l => l.key === 'shootingranges' ? 'Wins gold on every course, with the medal and unlock counters a completed save has. Scores aren’t written. With every course picked, it also writes each course’s own medals the way a completed save holds them, for the ranges the game has opened in this save. Then in the game, start a challenge at each range and quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down. Each range’s rewards (the exclusive guns like the Pocketblast DSG, the silver and gold finishes and the Hillinger M306 TMR) unlock after that, one range at a time. A range you’ve never opened gets no medals: open it once, then Apply again.'
       : l.confidence === 'verified' ? 'Marks each one played.'
-      : l.key === 'races' ? 'Marks every race won, with the game’s own race results for Hit \'n\' Run VC, Animal Crackers, and the Gellhorn Raceway and Mud Club races whose ids are known. Tested on a PS5: the trophy Earn Cash, Not Kudos came.'
-      : l.key === 'drones' ? 'Marks every route flown under its par time and every venue found, with each route’s own result, the way a save with every route flown holds them. Best times aren’t written. Tested on a PS5: the trophy Top Fun came. Tested on a PS5 by sauronshotdogs: with the routes’ own results written, the drone races count as finished and the drone reward came to his residence.'
+      : l.key === 'races' ? 'Marks every race won, with the game’s own race results for Hit \'n\' Run VC, Animal Crackers, and the Gellhorn Raceway and Mud Club races whose ids are known.'
+      : l.key === 'drones' ? 'Marks every route flown under its par time and every venue found, with each route’s own result, the way a save with every route flown holds them. Best times aren’t written. '
       : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.'
       // 1.61.0 (#278): the gold edit writes no best time (the gold target times aren't known), so a slower run the
       // player finishes becomes the record and sets the medal back down, map included
@@ -26945,7 +26944,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           : `<button class="btn small" data-act="act-line" data-value="${l.key}" ${l.counter >= l.of ? 'disabled' : ''}>${l.counter >= l.of ? 'Done' : 'Complete'}</button>`}</div>
         ${l.key === 'shootingranges' && (l.items || []).length ? rangeCourses(s, l) : ''}</div>${l.key === 'races' ? vcField : ''}`).join('')}</div></div>`;
     const h = C.hoops, ht = h.countyTotals || {};
-    const hoopBox = `<div class="group"><div class="section-head"><h3>Basketball hoops</h3><p>The 100% checklist needs 90 of the game’s 100 hoops. Found ${h.found}, scored ${h.scored}. Every hoop is marked found and scored, with each county’s count (${Object.entries(ht).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}, from the game’s own hoop numbers on public maps). A county whose hoops are all scored also gets its map category completed, as the game records it, so its hoop markers should go from the map. The basketball page’s shots are raised to the hoops scored where they are lower, and with every hoop scored its Eris challenge is ticked. Kelly, Leonard and Lummox only once one of their hoops was shot in the game. Tested on a PS5: the basketball page showed 100 of 100 hoops, the shots and the Eris challenge ticked. The hoop markers on the map aren’t checked yet.</p></div>
+    const hoopBox = `<div class="group"><div class="section-head"><h3>Basketball hoops</h3><p>The 100% checklist needs 90 of the game’s 100 hoops. Found ${h.found}, scored ${h.scored}. Every hoop is marked found and scored, with each county’s count (${Object.entries(ht).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}, from the game’s own hoop numbers on public maps). A county whose hoops are all scored also gets its map category completed, as the game records it, so its hoop markers should go from the map. The basketball page’s shots are raised to the hoops scored where they are lower, and with every hoop scored its Eris challenge is ticked. Kelly, Leonard and Lummox only once one of their hoops was shot in the game. The hoop markers on the map aren’t checked yet.</p></div>
       <div class="fields"><div class="field"><div class="name">Every hoop<span class="help">${h.scored} of ${h.total} scored.</span>${h.scored >= h.total && h.mapToComplete ? `<span class="help">Counties whose map is still to complete: ${h.mapToComplete}.</span>` : ''}</div>
         <div class="inputs">${d.hoops ? `<span class="note">Will be scored. Save edits to apply it.</span> <button class="btn small" data-act="comp-undo" data-feature="hoops">Undo</button>` : `<button class="btn small" data-act="comp-add" data-feature="hoops" data-value="all" ${h.scored >= h.total && !h.mapToComplete ? 'disabled' : ''}>${h.scored < h.total ? 'Score all' : h.mapToComplete ? 'Complete the map' : 'All scored'}</button>`}</div></div></div></div>`;
     const v = C.vehicles;
@@ -27160,7 +27159,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       // only a region not visited and not on the map yet: one the map has uncovered can't be covered again (fog.py;
       // a PS5 test on a save with it uncovered showed no fog at all)
       const named = F.namedRegions || [], open = named.filter(r => r.visited === false && !r.revealed);
-      const lhelp = 'For the trophy The Goodtime State. Reveals the map and marks every named region visited except the one you pick. Go there in the game, and the game uncovers the last region itself. Tested on a PS5 by .88888: entering the region left popped The Goodtime State. It only works on a save where that region isn’t revealed yet: a region already on the map can’t be covered again. The region you pick keeps its fog: only the map’s smaller areas known to lie outside it are uncovered, so a little fog can stay nearby too. Saint Attaway, Frampton and Zephyr Islands always turned up together, so leaving one keeps all three covered. Keeping the fog is new and not tested on a PS5 yet.';
+      const lhelp = 'For the trophy The Goodtime State. Reveals the map and marks every named region visited except the one you pick. Go there in the game, and the game uncovers the last region itself. It only works on a save where that region isn’t revealed yet: a region already on the map can’t be covered again. The region you pick keeps its fog: only the map’s smaller areas known to lie outside it are uncovered, so a little fog can stay nearby too. Saint Attaway, Frampton and Zephyr Islands always turned up together, so leaving one keeps all three covered. Keeping the fog is new and not tested on a PS5 yet.';
       const left = d.fog?.leave && named.find(r => r.key === d.fog.leave);
       const lctl = left ? `<span class="note">Will be revealed except one region. Save edits to apply it.</span> <span class="note">Left for the game:</span> <b data-no-i18n>${esc(left.name)}</b> ${left.keptCovered ? `<span class="note">${nf.format(left.keptCovered)} of the map’s smaller areas stay covered.</span> ` : ''}<button class="btn small" data-act="world-undo" data-what="fog">Undo</button>`
         : open.length ? `<label class="vh" for="w-fog-leave">Region to leave</label><select id="w-fog-leave">${open.map(r => `<option value="${esc(r.key)}" ${r.key === F.leaveDefault ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`
@@ -27770,7 +27769,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           + ' The armour kept for the vest is cleared and a worn vest comes off, as in a save from before the first vest.'
           + ' Then buy a new vest in the game and pick its colour.'
           + ' This is for the game’s bug that keeps a vest’s colour from changing (issue #95).'
-          + ' Tested on a PS5: a new vest could be bought and its colour picked.';
+          + ' ';
       rows += worldField('Remove body armour', 'tested', rmHelp, V.removeProblem ? ''
         : dc.removeVest ? pending('removeVest', 'Will be removed.')
         : `<button class="btn small" data-act="world-fill" data-what="removeVest" data-who="${c.key}">Remove body armour</button>`,
@@ -27795,8 +27794,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     if (R.problem) {
       help = (R.value != null ? `Now ${R.value}. ` : '') + (ERR['save_' + R.problem] || ERR.save_layout_changed);
       if (canForce) {
-        help += ` Vice Vault can override that and max the relationship out to ${lvl}/${lvl}. Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).`;
-        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Max it out overrides that and sets ${lvl}/${lvl}. Confirmed working on a PS5.`)
+        help += ` Vice Vault can override that and max the relationship out to ${lvl}/${lvl}. It stays unlocked until the game re-locks it (replaying the final mission locks it back in).`;
+        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Max it out overrides that and sets ${lvl}/${lvl}.`)
           + (d.relationshipForce
             ? pp3Waiting(`Will be maxed out to ${lvl}/${lvl}.`, 'data-act="world-undo" data-what="relationshipForce"')
             : `<button class="btn small" data-act="world-fill" data-what="relationshipForce">Max it out (${lvl}/${lvl})</button>`);
@@ -27815,7 +27814,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // and Hardened are PS5-confirmed; Violent, Psycho, Psycho (Breaking Point) and Irredeemable are experimental presets
   // for PS5/Xbox testing. Tagged per character (P.risk.profile): on the owner's PS5 (5 Dec 2026) Jason set to
   // Professional showed Professional, Lucia still showed Irredeemable.
-  const PROFILE_PS5 = {jason: 'Tested on a PS5 for Jason: set to Professional, he showed as Professional.',
+  const PROFILE_PS5 = {jason: '',
     lucia: 'On a PS5, Lucia set to Professional still showed as Irredeemable: like the relationship, her profile may stay where the story holds it.'};
   const PROFILE_WHAT = {
     professional: 'Professional: crimes done cleanly, without casualties',
@@ -28233,7 +28232,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         </div></details></div></div>`;
     const setBlock = `<section class="cp3-trset" aria-labelledby="cp3-tr-set"><div class="section-head"><h2 id="cp3-tr-set">Trophies you can set here</h2>
         <p>Setting one puts its progress to the game’s own total in your save, then the game decides the trophy when you next play.</p></div>
-        <p class="cp3-sub">All of these are tested on a PS5 unless marked.</p>
+        <p class="cp3-sub"></p>
         <ul class="cp3-list">${settable.map(t => trophyRow(s, t)).join('')}</ul></section>`;
     const A = data.awards, picked = !!draftOf(s.file).completion.awards;
     const awardsBlock = !A || A.problem || A.done == null ? '' : `<section class="cp3-exp cp3-awards" aria-labelledby="cp3-tr-aw"><div class="cp3-exp-head"><h2 id="cp3-tr-aw">Profile awards</h2>${expMark()}</div>
@@ -28948,13 +28947,13 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   const MADE = [
     ['Save Garage', 'https://github.com/NotHGM/save-garage', 'NotHGM', 'Vice Vault is a modified version of it: the whole editor, the PS5, Xbox and PC transfers, and the design system.', 'GPL-3.0'],
     ['gta6-save-editor', 'https://github.com/CoreyLyu76/gta6-save-editor', 'CoreyLyu76',
-      'Save Garage started from it: the local service, the money editor and the GarlicSaves client.', 'GNU GPL v3'],
+      'The editor started from it: the local service, the money editor and the GarlicSaves client.', 'GNU GPL v3'],
     ['GarlicTransfer', 'https://github.com/earthonion/GarlicTransfer', 'earthonion',
-      'Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does.', 'GNU GPL v3'],
+      'Vice Vault uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does.', 'GNU GPL v3'],
     ['GTA-VI-61-CheatCodes-Unlocker', 'https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker', 'EizoVoid',
-      'Save Garage unlocks the 61 story cheats with its list of where the save keeps each one.', 'GNU GPL v3'],
+      'Vice Vault unlocks the 61 story cheats with its list of where the save keeps each one.', 'GNU GPL v3'],
     ['gta6-ps5-to-victory', 'https://github.com/Noamb15/gta6-ps5-to-victory', 'Noamb15',
-      'Save Garage reads and writes the game’s save container with code ported from it, for saves from an Xbox, VIctory and Whiplash.', 'MIT'],
+      'Vice Vault reads and writes the game’s save container with code ported from it, for saves from an Xbox, VIctory and Whiplash.', 'MIT'],
     ['gta6-hash-database', 'https://github.com/NotHGM/gta6-hash-database', 'NotHGM',
       'The clothing data names garments by hashing over the game’s model file names it lists, and links each garment to its model.', 'MIT'],
     ['GTAVIMap', 'https://jeanropke.github.io/GTAVIMap/', 'jeanropke',
@@ -28965,11 +28964,11 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // [name, where to find them when it isn't GitHub, what they did]
   const PEOPLE = [
     ['bacedgod', '', 'the export for Garlic Manager on a jailbroken PS5, and the first Xbox save loaded on a PS5.'],
-    ['DKSus17', '', 'the Standout vehicles: their recipes, the PS5 tests and his own photos of them.'],
+    ['DKSus17', '', 'the Standout vehicles: their recipes and his own photos of them.'],
     ['drip.zk', '', 'the original donor save for Dre’Quan’s Widebody Dubsta.'],
     ['HelloMoon-1', '', 'PS5 Pro send-back support, the PS5 menu names in every language, troubleshooting for players in China, safer send-backs, reusing a download, saves on this computer, the transfer diagnostic, the save-padding fix, and the plate and spot-picker ideas.'],
     ['ImNotTom', '', 'the PS5 Pro findings behind the send-back fix.'],
-    ['LotteWS', '', 'the experimental Xbox cloud transfer on Windows: downloading GTA VI’s cloud saves from an Xbox and sending edited ones back, tested on an Xbox Series X.'],
+    ['LotteWS', '', 'the experimental Xbox cloud transfer on Windows: downloading GTA VI’s cloud saves from an Xbox and sending edited ones back.'],
     ['marczukmichal', '', 'the Outfit editor, Equip item by hash and the garment notes, seven StateName words (the tucked T-shirts among them) and the black surgical mask’s hash.'],
     ['NexusRisen', '', 'fixes for cash stats, edit ordering and GarlicSaves outages, and the plate idea.'],
     ['ShujiJaeger', '', 'the strength, cardio and focus levels and the capacity bars.'],
@@ -28988,8 +28987,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     return `
       <section class="title-card"><h1>Credits</h1>
         <p class="vv-attrib" data-no-i18n>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>)</p>
-        <p>Vice Vault is a modified version of Save Garage, not the official one. It is not made, checked or supported by NotHGM. Vice Vault adds Americas Launcher support and its own look; everything else comes from Save Garage and the projects and people below.</p>
-        <p class="note"><a href="https://savegarage.dev/support" target="_blank" rel="noopener noreferrer">${ic('heart')}Support the original Save Garage</a> · Save Garage’s community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Save Garage Discord')}</a></p></section>
+        <p>Vice Vault is a modified version of Save Garage, not the official one. It is not made, checked or supported by NotHGM.</p>
       <div class="credits">
         <section aria-labelledby="cr-code"><h2 id="cr-code">Built on</h2>
           <ul class="made">${made}</ul></section>
@@ -28999,18 +28997,18 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           <ul class="src-links" data-no-i18n><li>${outLink('https://www.rockstargames.com/VI/media/artwork-wallpapers', 'rockstargames.com/VI/media/artwork-wallpapers')}</li>
             <li>${outLink('https://www.rockstargames.com/VI/media/screenshots', 'rockstargames.com/VI/media/screenshots')}</li></ul>
           <ul class="thumbs">${CREDIT_ART.map(f => `<li><img${f.includes('portrait') ? ' class="tall"' : ''} src="art/${f}" alt="" width="${f.includes('portrait') ? '900" height="1200' : '1600" height="900'}" loading="lazy" decoding="async"></li>`).join('')}</ul>
-          <p class="note">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></section>
+          <p class="note">GTA VI artwork © Rockstar Games. Vice Vault is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></section>
         <section aria-labelledby="cr-pics"><h2 id="cr-pics">Weapons and vehicles</h2>
           <p>Pictures from GTA Wiki (gta.wiki), resized. They show GTA VI and are used as fair use: the wiki’s CC BY-NC-SA 3.0 licence covers its text, not these pictures. Each one links to its file page on the wiki and names who uploaded it.</p>
           <h3>Weapons</h3>${pics('weapons', ART.credits.weapons)}
           <h3>Vehicles</h3>${pics('vehicles', ART.credits.vehicles)}
-          <p>Standout vehicle photos: DKSus17’s own, taken on his PS5.</p></section>
+          <p>Standout vehicle photos: DKSus17’s own.</p></section>
         <section aria-labelledby="cr-missions"><h2 id="cr-missions">Mission images and descriptions</h2>
           <p>The mission pictures on the Missions tab are from GTABase.com, resized.</p>
           <p>Some mission descriptions are short summaries written for Vice Vault from GTABase.com’s mission guides, in English. The others are the game’s own text.</p>
           <ul class="src-links" data-no-i18n><li>${outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')}</li></ul></section>
         <section aria-labelledby="cr-3d"><h2 id="cr-3d">3D models</h2>
-          <p>The 3D views use Save Garage’s 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
+          <p>The 3D viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('https://six.mics.dev', 'six.mics.dev')}</li><li>${outLink('vendor/three/LICENSE', 'three.js LICENSE')}</li><li>${outLink('vendor/meshoptimizer/LICENSE.md', 'meshoptimizer LICENSE')}</li></ul></section>
         <section aria-labelledby="cr-type"><h2 id="cr-type">Fonts and icons</h2>
           <p>Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The wordmark, the app icon and the gun and ammo icons were drawn for Vice Vault.</p>
@@ -29029,22 +29027,21 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // NewWindowRequested and the macOS app's createWebViewWith hand every non-engine address to it), never this window.
   // Channel names are the server's, kept out of translation. Nothing is sent from here.
   const DC_PLACES = [
-    ['help', 'Need help?', '#general-support', 'Post in the support channels: this one for the app itself, or the one for your topic, like cars or outfits. Say what you tried and what you see.'],
-    ['sparkles', 'Have an idea?', '#feature-requests', 'Ask for a feature there, and see what others have asked for.'],
-    ['gauge', 'Is something down?', '#service-status', 'The status channel shows live whether GarlicSaves and Vice Vault’s own services are up.']];
+    ['help', 'Need help?', 'Issues', 'Open an issue: say what you tried and what you see, and paste Copy details if a step failed.'],
+    ['sparkles', 'Have an idea?', 'Issues', 'Ask for a feature with an issue too, and see what others have asked for.']];
   function viewDiscord() {
     const places = DC_PLACES.map(([icon, h, chan, p]) => `<li class="dc-place">
           <span class="porthole" aria-hidden="true">${ic(icon, icon === 'help')}</span>
           <div class="dc-place-b"><h3>${h}</h3><p class="dc-chan" data-no-i18n>${esc(chan)}</p><p>${p}</p></div></li>`).join('');
     return `
-      <section class="title-card dc-head" aria-labelledby="dc-h"><span class="chip">${ic('discord')}Community</span><h1 id="dc-h">Join the Save Garage Discord (the original project)</h1>
-        <p>The Vice Vault community: get help, share outfits, cars and saves, ask for features, and see updates and the live status channel.</p>
-        <div class="row dc-join"><a class="btn primary" href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${ic('discord')}<span>Join the Discord</span>${ic('external', 1)}</a>
+      <section class="title-card dc-head" aria-labelledby="dc-h"><span class="chip">${ic('github')}Community</span><h1 id="dc-h">Vice Vault on GitHub</h1>
+        <p>Get help, report a problem, ask for features and get new versions.</p>
+        <div class="row dc-join"><a class="btn primary" href="${esc(dcInvite())}" target="_blank" rel="noopener noreferrer">${ic('github')}<span>Open Vice Vault’s issues</span>${ic('external', 1)}</a>
           <span class="note">Opens in your browser.</span></div></section>
       <div class="stack dc-body">
         <section aria-labelledby="dc-where"><h2 id="dc-where" class="h3">Where to go</h2>
           <ul class="dc-places" role="list">${places}</ul></section>
-        <div class="callout danger dc-safe"><strong>Stay safe.</strong> <span>Vice Vault staff never DM you first asking for money or logins, and never ask you to paste commands. Anyone who does isn’t staff: don’t reply, and tell a moderator.</span></div>
+        <div class="callout danger dc-safe"><strong>Stay safe.</strong> <span>Only download Vice Vault from its GitHub releases. Nobody from Vice Vault will ask you for money, logins or to paste commands.</span></div>
         <div class="row"><button class="btn" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
       </div>`;
   }
@@ -29158,7 +29155,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           'NPC swap, playing as Mandy, Vicki or another character, is one of them. It has the same switch, so you can turn it on there.')],
       // 1.57.0 (playas): Play as another character on the Edit step's main view (1.59.0: the NPC swap section)
       ['play-as', 'How do I play as Mandy, Vicki or another character?',
-        () => para('Lucia can take the face, hair, body and clothes of Mandy, Vicki, Sexyy Red or Valentina. Each look matches a save that players confirmed working on PS5 and Xbox. It is experimental: keep a backup of your save.')
+        () => para('Lucia can take the face, hair, body and clothes of Mandy, Vicki, Sexyy Red or Valentina. It is experimental: keep a backup of your save.')
           + howList([['Open your save, then click Choose a character under Play as Mandy, Vicki and the crew.', 'It is at the top of the Edit step, under Pick your mod'],
             ['In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.', 'Leave Her clothes, in the outfit she wears ticked to wear her outfit too.'],
             ['Save your edits, then send the save back.'],
@@ -29218,7 +29215,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
           + (onThisComputer() ? `${savesWhere(S.state)}${S.state?.savesFolder ? '' : `<div class="row">${folderButton('')}</div>`}` : '')],
       ['wont-load', 'If the save won’t load',
         howList([['Delete the GTA VI save on the PS5 again.', AFTER_DELETE], ['On the Send back step, click Put the originals back.', 'This swaps your untouched saves back in.'], ['Send the saves to the PS5 again.']])
-        + para('Then try fewer edits, starting with ones labelled Tested on PS5.')]]],
+        + para('Then try fewer edits at a time.')]]],
     ['updates', 'Updates', 'refresh', 0, [
       ['update', 'How do I update Vice Vault?',
         para('With Update automatically on, Vice Vault checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start Vice Vault, and Skip this version waits for the one after.',
@@ -29231,19 +29228,13 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         para('Vice Vault keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
     // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
     ['privacy', 'Privacy', 'lock', 0, [
-      ['models3d', '3D: where do the models come from?',
-        () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Save Garage’s 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
-          + para('The models are for official Save Garage releases only, so they are off in Vice Vault (a modified version). An official copy asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every official copy, and carries nothing about you, this computer or your save.')
-          + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
+      ['models3d', '3D: why are there no 3D views?',
+        () => para('Vice Vault has no 3D models of its own yet, so the 3D views are off. An item without a model is marked “No 3D model yet”, and an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
-    ['support', 'Supporting Save Garage', 'heart', 0, [
-      ['tips', 'How can I support Save Garage, the project Vice Vault is built on?',
-        para('Save Garage is made and run by HGM (NotHGM), with the contributors who open pull requests. Vice Vault is a modified version of it, not made or checked by them.',
-          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
-          'Vice Vault is a modified version of Save Garage. Tips go to the original Save Garage project.')
-        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support the original Save Garage</button>`
-        + '</div>'
-        + para('Tipping is up to you, and every feature stays free.')]]]];
+    ['support', 'Reporting a problem', 'help', 0, [
+      ['issues', 'Where do I report a problem or ask for a feature?',
+        para('Open an issue on Vice Vault’s GitHub page. Say what you tried and what you see, and paste Copy details if a step failed.')
+        + `<p><a href="${esc('https://github.com/Whattaxes/Vice-Vault/issues')}" target="_blank" rel="noopener noreferrer" data-no-i18n>github.com/Whattaxes/Vice-Vault/issues</a></p>`]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
   // answering and, when a personal worker is set, how often it has stepped in. Reads state only; no controls.
@@ -29292,11 +29283,10 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     return `
       <section class="title-card st3-head"><h1>Help</h1>
         <p>Find the message or the problem you see. When a step fails, Show details lists what happened.</p>
-        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="discord">${ic('discord')}Join Discord</button></div></section>
+        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="discord">${ic('github')}Community</button></div></section>
       <div class="help">
         <nav class="help-toc" aria-label="Help"><ol>${toc}</ol></nav>
         <div class="help-groups">${groups}
-          <p class="note help-more">More answers (for the original Save Garage) are on its website: <a href="https://savegarage.dev/guide#troubleshooting" target="_blank" rel="noopener noreferrer" data-no-i18n>savegarage.dev</a></p>
           <div class="row"><button class="btn primary" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
         </div>
       </div>`;
@@ -29349,7 +29339,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     save_item_limit: 'item-limit', permission: 'linux',
     xbox_cloud_locked: 'xbox', xbox_cloud_changed: 'xbox-changed', xbox_not_jsav: 'not-jsav'};
   // text is translated (delta_156_inhelp); the URL is an href, so i18n never touches it
-  const guideLink = (topic, text = 'Read more on savegarage.dev') => { const u = guideUrl(topic);
+  const guideLink = () => '';   // Vice Vault: savegarage.dev's guide is Save Garage's own
+  const guideLinkOld = (topic, text = 'Read more') => { const u = guideUrl(topic);
     return u ? `<a class="link help-link guide-link" href="${u}" target="_blank" rel="noopener noreferrer">${ic('external', 1)}${text}</a>` : ''; };
   // a calm "See this step on savegarage.dev" affordance under a step's heading (not a warning, so no caution sign)
   // Vice Vault: savegarage.dev's step guides are Save Garage's own pages, so they aren't linked here
@@ -29379,7 +29370,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // find: the heading or label to bring into view there, open: a fold (its data-keep) to open first.
   const W_EDIT = 'Mod Bay', W_WD = 'Closet & Gear', W_GA = 'Motor Pool', W_COMP = '100% Run', W_WORLD = 'Open World';
   // Join Discord's search words (1.62.0, discordtab-162), for both of its entries below; translated, so found in each language
-  const DC_WORDS = 'discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
+  const DC_WORDS = 'github issue issues report bug discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
   const FIND = [
     // the steps and what they hold
     ['Scan for PS5', ['Plug In'], 'connect console ip address network search', {view: 'connect'}],
@@ -29406,8 +29397,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     ['3D quality', ['Help'], '3d quality simple normal high detail slow memory phone graphics model viewer reload crash', {help: ['edit', '3d-quality']}],
     ['Credits', [], 'contributors thanks image credits', {view: 'credits'}],
     // 1.62.0 (discordtab-162): the Discord page, by what people come to it for (its words are translated, DC_WORDS)
-    ['Join Discord', [], DC_WORDS, {view: 'discord'}],
-    ['Ask for help on Discord', [], DC_WORDS, {view: 'discord'}],
+    ['Community', [], DC_WORDS, {view: 'discord'}],
+    ['Report a problem on GitHub', [], DC_WORDS, {view: 'discord'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
     ['Check for updates', [], 'update version new release automatically', {foot: '[data-act="update-check"], #update'}],
     // Edit: the sections, then what is inside them
@@ -29806,31 +29797,25 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
   // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
   const VIP_URL = 'https://savegarage.dev/vip';
-  const vipChoice = () => '';   // Vice Vault: Save Garage's VIP is theirs to sell, not offered here
-  const SUPPORT_LEAD = 'Vice Vault is a modified version of Save Garage, which is made and run by HGM (NotHGM). These tips go to Save Garage on savegarage.dev, not to Vice Vault.';
+  const vipChoice = () => '';
+  const SUPPORT_LEAD = '';
   // the Done screen's card, under the success message: quiet (no primary button, nothing lit), and it blocks nothing
-  const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
-      <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support the original Save Garage</h2>
-        <p class="detail">Vice Vault is built on Save Garage by HGM (NotHGM). A tip here goes to Save Garage, not to Vice Vault.</p></div></div>
-      ${tipChoices('tip-label-card')}${vipChoice('vip-label-card')}</section>`;
+  const supportCard = () => '';
   // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
   // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
   // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
-  const supportNudgeShow = () => { const v = S.state?.version, p = prefs(); return !!(v && p && !firstRun() && !running() && p.nudged !== v && p.asked !== v); };
-  const supportNudge = () => supportNudgeShow() ? `<div class="support-nudge" role="note">${heartMark}
-      <p class="support-nudge-text"><strong>Support the original Save Garage</strong> <span>Vice Vault is built on Save Garage by HGM (NotHGM). A tip goes to Save Garage, not to Vice Vault.</span></p>
-      <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
-      <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
+  const supportNudgeShow = () => false;
+  const supportNudge = () => '';
   // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
   // question after a send-back, whose Support Vice Vault turns it into the panel and whose Get VIP opens
   // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
   // ("Not now" when it asks, so a stray Enter only closes it)
   function supportBody(mode) {
-    const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support the original Save Garage</h2></div>
+    const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support</h2></div>
         <p class="support-lead" id="support-lead">${SUPPORT_LEAD}</p>`;
     if (mode === 'ask') return `<div class="dialog-box">
         <p class="support-done">${ic('check-circle')}<span>Save delivered to your PS5</span></p>${head}
-        <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support the original Save Garage</button>
+        <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support</button>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
     return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
@@ -30835,7 +30820,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>${noPlay(job)}`;
   };
   // a step Vice Vault's backup service did because GarlicSaves couldn't (state.job.backup); Show details names it
-  const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so Save Garage’s backup service at savegarage.dev did it. The save was processed in memory there and not stored.</div></div>` : '';
+  const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so a backup service did it. The save was processed in memory there and not stored.</div></div>` : '';
   // what the player's own PS5 did in this job (state.job.worker, 1.56.0): the transfer keys, a decrypt, an encrypt or a re-sign
   const workerNote = job => (job.worker || []).length ? `<p class="own-did">${ic('console')}<span>Your own PS5 did part of this job. Show details says which steps.</span></p>` : '';
   // tabindex: a long log scrolls inside its box, so the keyboard can scroll it too
@@ -31477,7 +31462,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     }
     if (b.tagName === 'A') return;
     e.preventDefault();
-    if (a === 'support') { openSupport('panel', b); return; }   // the masthead pill, the footer link, Help's button
+    if (a === 'support') { window.open('https://github.com/Whattaxes/Vice-Vault/issues', '_blank', 'noopener'); return; }   // the masthead pill, the footer link, Help's button
     if (a === 'support-open') { supportPanel(); return; }       // the question's Support Vice Vault: the tip choices
     if (a === 'support-later' || a === 'support-close') { supportClose(); return; }
     if (a === 'support-nudge-dismiss') { const v = S.state?.version; if (v) savePrefs({...prefs(), nudged: v}); b.closest('.support-nudge')?.remove(); return; }

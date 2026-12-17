@@ -67,7 +67,7 @@ class Records(unittest.TestCase):
         b = save(p1_pairs=[(c0, A.FINISHED), (c0, DNF), (c0, A.PASSED_BRONZE)], with_p2=True)
         out, log = A.apply(b, WHOLE)
         rec = next(x for x in log if x['what'] == 'race_records')
-        self.assertEqual(rec['ranges'], 'tested by NexusRisen')
+        self.assertEqual(rec['ranges'], 'tested')
         got = pairs(out, P1)
         self.assertEqual(got[:3], [(c0, A.FINISHED), (c0, DNF), (c0, A.PASSED_BRONZE)])   # kept, in place, dnf too
         want = [(c, u) for c in A.RANGE_CONTENT[P1] for u in A.RANGE_PLACES if (c, u) not in got[:3]]

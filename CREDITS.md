@@ -1,10 +1,10 @@
 # Credits
 
-Save Garage is made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below. The
-app's Credits view lists the same projects and contributors.
+Vice Vault is a modified version of Save Garage by [NotHGM](https://github.com/NotHGM), and builds on the work of the
+projects and people below, whose code, research or data it uses. The app's Credits view lists the same projects.
 
 **Contents:** [Built on](#built-on) · [Contributors](#contributors) · [Research and saves](#research-and-saves) ·
-[Reporters and testers](#reporters-and-testers) · [Art, fonts and icons](#art-fonts-and-icons) · [Licence](#licence)
+[Art, fonts and icons](#art-fonts-and-icons) · [Licence](#licence)
 
 ## Built on
 
@@ -38,7 +38,7 @@ In detail:
 - **GTA-VI-61-CheatCodes-Unlocker** (formerly GTA-VI-Early-Cheats): unlocking the 61 story cheats
   (`engine/cheatdata.py`, `challenges.apply_cheats`) uses its mapping of each cheat to its unlock entry, challenge
   tracker and button sequence (cheats.csv at commit 69df6155), and its finding that the story unlock marker lets the
-  cheats be used before the story ends. EizoVoid tested the unlock on a PS5.
+  cheats be used before the story ends. 
 - **gta6-ps5-to-victory:** the experimental Xbox Series save support (`engine/xboxsave.py`) ports its code for the
   game's ASAV save container (`src/asav.rs` and `src/victory.rs` at commit a930de4): the header and its checksum, the
   integrity trailer, the LZ4 block decoder, the conversion between the PS5 and Xbox versions of a save and the Xbox
@@ -96,13 +96,13 @@ and issues.
 | Contributor | What they did | Pull requests and issues |
 |---|---|---|
 | **[bacedgod](https://github.com/bacedgod)** | The export for Garlic Manager on a jailbroken PS5, and the first Xbox save loaded on a PS5. | [#109](https://github.com/NotHGM/save-garage/pull/109) |
-| **[DKSus17](https://github.com/DKSus17)** | The Standout vehicles: 54 standout looks with their recipes (`engine/standoutdata.py`, `scripts/gen_standoutdata.py`), the picker, the PS5 tests and his own photos of them (`ui/art/standouts`). | [#92](https://github.com/NotHGM/save-garage/pull/92) |
+| **[DKSus17](https://github.com/DKSus17)** | The Standout vehicles: 54 standout looks with their recipes (`engine/standoutdata.py`, `scripts/gen_standoutdata.py`), the picker and his own photos of them (`ui/art/standouts`). | [#92](https://github.com/NotHGM/save-garage/pull/92) |
 | **[expcodes](https://github.com/expcodes)** | The Merge Cars feature: a Garage tab that fits parts, liveries and whole looks (tow rigs, police kits, rotors, snorkels, searchlights) from any vehicle onto your car, with a 3D Workbench, click-a-part, Randomize, Start fresh and Remove leftovers (`engine/mm_gmods154.py`, the part-swap code in `engine/garage.py`, and the Merge Cars tab in `ui/app.js`, `ui/garage3d.js`, `ui/viewer3d.js`, `ui/styles.css`); and, in 1.57.0, the Car Editor Studio, a full-screen garage editor with sections, searchable part lists, Undo and Redo and one-click looks (`ui/app.js`, `ui/mm-studio.css`), then its every option list, fitment from other cars, handling in plain names, custom presets with share codes, full carbon and back to factory (his code; the data is Save Garage's own); the studio's merge in 3D, fitment from other cars and lists saved as words; the Workbench's Stickers, stacked liveries, aircraft and boat liveries and Glitch lab; Wider ScooterBrothers calls and four 3D viewer fixes; Character glitches: any look piece on Lucia or Jason and the player model swap, with NPC looks (`engine/mmchar.py`, `engine/app.py`, `engine/savedit.py`, `ui/app.js`, `ui/styles.css`; experimental); the studio hall and its lighting (a "Studio hall" background), Handling from other cars and the two ready-made Elegy presets (on Save Garage's own data) and shorter preset codes; the high-quality studio with Import 3D models (`engine/mmhq.py`) and the Workshop studio look (`ui/mm-studio-mymods.css`); and, in 1.59.1, Body sliders for Character looks with body codes (`engine/charlooks.py`, `engine/bodysliders.json`; experimental). Ported from his fork with permission of the GPL-3.0 licence. | [expcodes/save-garage](https://github.com/expcodes/save-garage) |
 | **[HelloMoon-1](https://github.com/HelloMoon-1)** | PS5 Pro send-back support, the PS5 menu names in every language, troubleshooting for players in China, safer send-backs, reusing a download, saves on this computer, the transfer diagnostic, the save-padding fix, and the plate and spot-picker ideas. | [#10](https://github.com/NotHGM/save-garage/pull/10), [#14](https://github.com/NotHGM/save-garage/pull/14), [#18](https://github.com/NotHGM/save-garage/pull/18), [#23](https://github.com/NotHGM/save-garage/pull/23), [#35](https://github.com/NotHGM/save-garage/pull/35), [#31](https://github.com/NotHGM/save-garage/issues/31), [#32](https://github.com/NotHGM/save-garage/pull/32), [#33](https://github.com/NotHGM/save-garage/pull/33), [#34](https://github.com/NotHGM/save-garage/pull/34), [#40](https://github.com/NotHGM/save-garage/pull/40), [#42](https://github.com/NotHGM/save-garage/pull/42), [#41](https://github.com/NotHGM/save-garage/pull/41) |
 | **[imdontknow](https://github.com/imdontknow)** | Three names from the game's text missing on the Save data tab: Kyle, Kirk and RunThaGauntlet (`engine/textlabels.py`). | [#414](https://github.com/NotHGM/save-garage/pull/414) |
 | **[ImNotTom](https://github.com/ImNotTom)** | The PS5 Pro findings behind the send-back fix. | [#10](https://github.com/NotHGM/save-garage/pull/10) |
 | **[LeeXDA21](https://github.com/LeeXDA21)** | Make Bulletproof in the Garage (1.61.0, experimental): bulletproof windows, run-flat tyres and body armour, the game's own armour parts, on a parked car or a car being added, one grade or both grades stacked, and taking them off again (`engine/garage.py` PROTECTION, `ui/app.js`, `ui/styles.css`, `tests/test_vehicle_protection.py`); and the 16-slot trunk test on a PS5. | [#397](https://github.com/NotHGM/save-garage/pull/397), [#370](https://github.com/NotHGM/save-garage/issues/370), [#382](https://github.com/NotHGM/save-garage/issues/382) |
-| **[LotteWS](https://github.com/LotteWS)** | The experimental Xbox cloud transfer on Windows: downloading GTA VI's cloud saves from an Xbox and sending edited ones back, tested on an Xbox Series X. | [#120](https://github.com/NotHGM/save-garage/pull/120) |
+| **[LotteWS](https://github.com/LotteWS)** | The experimental Xbox cloud transfer on Windows: downloading GTA VI's cloud saves from an Xbox and sending edited ones back. | [#120](https://github.com/NotHGM/save-garage/pull/120) |
 | **[marczukmichal](https://github.com/marczukmichal)** | The Outfit editor, Equip item by hash and the garment notes, seven StateName words (the tucked T-shirts among them) and the black surgical mask's hash. | [#104](https://github.com/NotHGM/save-garage/issues/104), [#105](https://github.com/NotHGM/save-garage/pull/105), [#106](https://github.com/NotHGM/save-garage/pull/106), [#107](https://github.com/NotHGM/save-garage/pull/107) |
 | **[NexusRisen](https://github.com/NexusRisen)** | Fixes for cash stats, edit ordering and GarlicSaves outages, the plate idea, and the Wardrobe's tabs, body-slot previews, 3D model links, outfit photos and 18 more weapon pictures. | [#38](https://github.com/NotHGM/save-garage/pull/38), [#118](https://github.com/NotHGM/save-garage/pull/118) |
 | **[ongaudi](https://github.com/ongaudi)** | Clearer warnings on the Completion page when picks would make saving fail: which parts, and why. | [#119](https://github.com/NotHGM/save-garage/pull/119) |
@@ -158,27 +158,6 @@ Notes:
   alfizari's GTA-6-Save-decrypt, which has no licence, so Save Garage never ships that file or anything from it: it
   reads four values out of a copy the user gives (or downloads at the user's request, checked by its SHA-256), never
   runs it, and checks the values against a fingerprint that can't be turned back into them.
-
-## Reporters and testers
-
-The reports, investigations and tests that went into a release.
-
-| Who | What they did | Where |
-|---|---|---|
-| **[NandoWalker](https://github.com/NandoWalker)** | Reported sending back failing on PS5 system software 14.23, the report behind the send-back fix for those consoles (1.31.0). | [#7](https://github.com/NotHGM/save-garage/issues/7) |
-| **[Squelette69](https://github.com/Squelette69)** | Reported the BuckMe limit problem behind the BuckMe limit repair, and followed it up. | [#19](https://github.com/NotHGM/save-garage/issues/19), [#26](https://github.com/NotHGM/save-garage/issues/26) |
-| **[davoL337](https://github.com/davoL337)** | Found that a VPN running on the computer can stop the send-back, now part of the troubleshooting. | [#30](https://github.com/NotHGM/save-garage/issues/30) |
-| **[spec8320](https://github.com/spec8320)** | Asked for picking shooting-range courses one by one, when reporting that gold is written as 4 (1.37.0). | [#37](https://github.com/NotHGM/save-garage/issues/37) |
-| **Isaac吃人** | The investigation of a Japanese PS5 behind the transfer diagnostic (1.37.0). | [#40](https://github.com/NotHGM/save-garage/pull/40) |
-| **[Houtic](https://github.com/Houtic)** | The report and logs behind sending back to a Japan-only PS5 (1.37.0). | [#43](https://github.com/NotHGM/save-garage/issues/43) |
-| **[Cy9oz](https://github.com/Cy9oz)** | Asked for Consumables on the Ammo tab (1.37.0). | [#44](https://github.com/NotHGM/save-garage/issues/44) |
-| **[EizoVoid](https://github.com/Eizovoid)** | Tested the story cheat unlock on a PS5. | [GTA-VI-61-CheatCodes-Unlocker](https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker) |
-| **[eversi1ver](https://github.com/eversi1ver)** | Reported that marking SocialMediaPostSaveData entry 89 read re-offers the Chapter 3 "1010 x Grotti Collab", behind the experimental Missed events option; the "entry 89, 0 to 1" method comes from a GTA forum post (1.38.0). | [#29](https://github.com/NotHGM/save-garage/issues/29) |
-| **Necrul** (on Discord) | Found why weapon variants added by Save Garage couldn't be equipped (their unlock state stayed 0) and confirmed on a PS5 that state 15 makes them equippable, the fix in 1.44.1. | Discord, 3 Dec 2026 |
-| **mr.moony_** (on Discord) | Reported that his Police '19 Buffalo had a tracker and no mod shop would take it, behind the tracker fix (1.50.0). | Discord, 4 Dec 2026 |
-| **.pedro22.** (on Discord) | Gave the hash of Jason's Senator mask (`19755ec5`), added to the Wardrobe's item catalogue as an edited item and named in the Wardrobe (1.49.0). | Discord, 4 Dec 2026 |
-| **NeoK182** | Tested the Xbox cloud transfer on Windows x64 with 1.50.0: money edits and the re-offered 1010 x Grotti Collab worked on his Xbox. | |
-| **jays8043** | Tested the Xbox send-back: the re-offered 1010 x Grotti Collab event worked on the Xbox. | |
 
 ## Art, fonts and icons
 

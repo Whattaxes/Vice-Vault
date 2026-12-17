@@ -1,4 +1,4 @@
-# Vice Vault (not part of Save Garage by NotHGM). GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vice Vault. GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """PHONE MODE's page on the PC: a QR code of the phone link (app.py phone_announce). Drawn with vendor/segno."""
 import html
 

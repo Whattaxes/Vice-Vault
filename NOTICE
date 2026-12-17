@@ -10,7 +10,7 @@ arcade layout and wording, its own port and data folder, lift, tyre and fitment 
 the carried stash bag (engine/carried.py), overloaded bags, phone mode (engine/phoneqr.py), a Windows app and
 installer (windows/), and its own signed updates from https://github.com/Whattaxes/Vice-Vault (engine/vvupdate.py;
 Save Garage's updater is turned off). Vice Vault's changes are under the same licence and
-additional terms as the rest of the work. Support for the original: https://savegarage.dev/support
+additional terms as the rest of the work.
 
 The original NOTICE of Save Garage follows, unchanged.
 

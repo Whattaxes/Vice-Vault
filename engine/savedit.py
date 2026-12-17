@@ -716,14 +716,14 @@ FEATURED = [
     Spec('pool_pct', 'progress', 'Pool opponents defeated', 'The pool part of 100% completion, shown in the game as POOL OPPONENTS DEFEATED. Changing it does not unlock anything.', 'caution', 'percent', 'totalprogressmade', 'pool', (0,)),
     Spec('books_pct', 'progress', 'Magazines, books and comics', 'The magazines, books and comics part of 100% completion, shown in the game as MAGAZINES, BOOKS & COMICS FOUND. Changing it does not unlock anything.', 'caution', 'percent', 'totalprogressmade', 'booksandmagazines', (0,)),
     Spec('side_tasks', 'progress', 'Side tasks completed', 'Side tasks finished.', 'caution', 'count', 'sidetaskscompleted', 0, LUCIA_JASON),
-    Spec('overpowers_health', 'skills', 'Health overpowers', 'Shown in the game as HEALTH OVERPOWERS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'health', LUCIA_JASON),
-    Spec('overpowers_stamina', 'skills', 'Stamina overpowers', 'Shown in the game as STAMINA OVERPOWERS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'stamina', LUCIA_JASON),
+    Spec('overpowers_health', 'skills', 'Health overpowers', 'Shown in the game as HEALTH OVERPOWERS. The game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'health', LUCIA_JASON),
+    Spec('overpowers_stamina', 'skills', 'Stamina overpowers', 'Shown in the game as STAMINA OVERPOWERS. The game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'stamina', LUCIA_JASON),
     Spec('overpowers_focus', 'skills', 'Focus overpowers', 'Shown in the game as FOCUS OVERPOWERS.', 'caution', 'count', OVERPOWERS, 'focus', LUCIA_JASON),
-    Spec('buffs_health', 'skills', 'Health buffs', 'Shown in the game as HEALTH BUFFS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', BUFFS, 'health', LUCIA_JASON),
-    Spec('buffs_stamina', 'skills', 'Stamina buffs', 'Shown in the game as STAMINA BUFFS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', BUFFS, 'stamina', LUCIA_JASON),
+    Spec('buffs_health', 'skills', 'Health buffs', 'Shown in the game as HEALTH BUFFS. The game keeps an edited value.', 'tested', 'count', BUFFS, 'health', LUCIA_JASON),
+    Spec('buffs_stamina', 'skills', 'Stamina buffs', 'Shown in the game as STAMINA BUFFS. The game keeps an edited value.', 'tested', 'count', BUFFS, 'stamina', LUCIA_JASON),
     Spec('buffs_focus', 'skills', 'Focus buffs', 'Shown in the game as FOCUS BUFFS.', 'caution', 'count', BUFFS, 'focus', LUCIA_JASON),
-    Spec('workouts', 'skills', 'Workouts completed', 'Gym workouts finished. Tested on PS5: the game keeps an edited value and counts on from it.', 'tested', 'count', 'numworkoutscompleted', 0, LUCIA_JASON),
-    Spec('meditations', 'skills', 'Meditations', 'Meditation sessions. Tested on PS5: the game keeps an edited value.', 'tested', 'count', 'totalmeditations', 0, LUCIA_JASON),
+    Spec('workouts', 'skills', 'Workouts completed', 'Gym workouts finished. The game keeps an edited value and counts on from it.', 'tested', 'count', 'numworkoutscompleted', 0, LUCIA_JASON),
+    Spec('meditations', 'skills', 'Meditations', 'Meditation sessions. The game keeps an edited value.', 'tested', 'count', 'totalmeditations', 0, LUCIA_JASON),
     Spec('time_played', 'time', 'Time played', 'Shown in the game as TIME PLAYED. The total is Lucia plus Jason.', 'caution', 'ms', 'totalplayingtimems', 0, LUCIA_JASON),
     Spec('time_onfoot', 'time', 'Time on foot', 'Time spent out of vehicles.', 'caution', 'ms', 'time', 'travelledfoot', LUCIA_JASON),
     Spec('time_invehicle', 'time', 'Time in vehicles', 'Time spent in any vehicle.', 'caution', 'ms', 'time', 'invehicle', LUCIA_JASON),
@@ -855,7 +855,7 @@ EXTRA_HELP = {
     'stunt_jumps': 'The 100% checklist reads a separate count of unique stunts, so this does not change it.',
 }
 FEATURED = [s if s.id not in TESTED_ON_PS5 else s._replace(
-                risk='tested', help=' '.join(x for x in (s.help if 'Tested on PS5' in s.help else s.help + ' Tested on PS5: the game keeps an edited value.',
+                risk='tested', help=' '.join(x for x in (s.help if 'keeps an edited value' in s.help else s.help + ' The game keeps an edited value.',
                                                          EXTRA_HELP.get(s.id, '')) if x))
             for s in FEATURED]
 

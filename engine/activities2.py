@@ -1579,9 +1579,9 @@ def apply(b, choice=None):
     if records:
         log.append(dict(rinfo, what='race_records', confidence='tested' if levels.get('races') == 'full' else 'experimental'))
         if POOL_NAME[DRONE_POOL_ID] in rinfo['added']:
-            log[-1]['drones'] = 'tested by sauronshotdogs'   # the routes' records (1.51.0): PS5-tested, issue #117
+            log[-1]['drones'] = 'tested'   # the routes' records (1.51.0): PS5-tested, issue #117
         if any(POOL_NAME[p] in rinfo['added'] for p in RANGE_CONTENT):
-            log[-1]['ranges'] = 'tested by NexusRisen'      # the courses' medals (1.51.0, pull request #128); the map's
+            log[-1]['ranges'] = 'tested'      # the courses' medals (1.51.0, pull request #128); the map's
                                                             # gold, the reward gun and the finishes tested by
                                                             # sauronshotdogs (#117)
     medals = 0

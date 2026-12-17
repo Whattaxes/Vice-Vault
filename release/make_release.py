@@ -57,6 +57,8 @@ def main():
     for d in ('engine', 'ui'):
         shutil.rmtree(stage / 'app' / d, ignore_errors=True)
         shutil.copytree(SRC / d, stage / 'app' / d, ignore=shutil.ignore_patterns('__pycache__'))
+    for f in ('README.md', 'NOTICE', 'CREDITS.md', 'LICENSE'):
+        shutil.copy(SRC / f, stage / 'app' / f)
     for f in ('launcher.c', 'app.rc', 'app.manifest', 'installer.nsi'):
         shutil.copy(WIN / f, stage / 'source' / f)
     run('makensis', '-V2', 'installer.nsi', cwd=WIN)
@@ -65,6 +67,9 @@ def main():
     for d in ('engine', 'ui'):
         shutil.rmtree(PKG / 'app' / d, ignore_errors=True)
         shutil.copytree(SRC / d, PKG / 'app' / d, ignore=shutil.ignore_patterns('__pycache__'))
+    for f in ('README.md', 'NOTICE', 'CREDITS.md', 'LICENSE'):
+        shutil.copy(SRC / f, PKG / 'app' / f)
+    shutil.copy(SRC / 'README.md', PKG / 'README.md')
     shutil.rmtree(PKG / 'app' / 'data', ignore_errors=True)
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.iterdir():

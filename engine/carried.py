@@ -1,4 +1,4 @@
-# Vice Vault (not part of Save Garage by NotHGM). GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vice Vault. GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The stash bag a character carries on their back: what is in it and how much (Vice Vault; EXPERIMENTAL, not tested
 in game).
 

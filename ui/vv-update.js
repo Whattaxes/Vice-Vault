@@ -1,4 +1,4 @@
-// Vice Vault (not part of Save Garage by NotHGM). GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vice Vault. GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Vice Vault's update bar (engine/vvupdate.py). Asks once at start, and every 6 hours, whether a newer version is out;
 // when one is, a bar at the top says so with the release notes. Ask first: nothing is downloaded until Update is pressed.
 // The installed Windows app then downloads the signed installer, checks it, and restarts into the new version; the zip

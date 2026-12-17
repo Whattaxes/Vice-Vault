@@ -9058,6 +9058,7 @@ def public_state(polling=False):
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
         s['version'] = VERSION
+        s['vvVersion'] = sys.modules['vvupdate'].VV_VERSION if 'vvupdate' in sys.modules else None   # Vice Vault's own version, for the footer
         s['update'] = update_state()
         s['garlic'] = garlic_state()
         s['garlicHealth'] = garlic_health()

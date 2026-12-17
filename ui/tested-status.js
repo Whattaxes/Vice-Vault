@@ -18,9 +18,9 @@
   'use strict';
   // status -> [.risk colour class, road-sign kind, English label (translated at render by ui/i18n.js)]
   var LABELS = {
-    ps5: ['tested', 'tested', 'Tested on PS5'],
-    xbox: ['tested', 'tested', 'Tested on Xbox'],
-    both: ['tested', 'tested', 'Tested on PS5 and Xbox'],
+    ps5: ['tested', 'tested', ''],
+    xbox: ['tested', 'tested', ''],
+    both: ['tested', 'tested', ''],
     untested: ['caution', 'caution', 'Not tested yet'],
     crashes: ['danger', 'danger', 'Known to crash'],
     maycrash: ['caution', 'caution', 'May crash, see the warning'],
@@ -61,7 +61,8 @@
   // the badge for a status, in the same markup and styles as ui/app.js riskTag()
   function badgeByStatus(st) {
     var e = LABELS[st];
-    if (!e) return '';
+    // Vice Vault: no "Tested on ..." badge. Those tests were players' tests of Save Garage, not of Vice Vault
+    if (!e || e[0] === 'tested') return '';
     return '<span class="risk ' + e[0] + ' tested-badge">' + sign(e[1]) + e[2] + '</span>';
   }
   // the curated status for a key; the default for anything not in the map is "not tested yet"

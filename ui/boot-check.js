@@ -173,8 +173,7 @@
     return true;
   }
   // where to get the latest release (the steps in the card)
-  var SITE = {href: 'https://savegarage.dev', text: 'savegarage.dev'};
-  var RELEASES = {href: 'https://github.com/NotHGM/save-garage/releases', text: 'github.com/NotHGM/save-garage/releases'};
+  var RELEASES = {href: 'https://github.com/Whattaxes/Vice-Vault/releases', text: 'github.com/Whattaxes/Vice-Vault/releases'};
   // inline styles for the card when the stylesheets didn't load (the page's policy allows style attributes)
   var BARE = {
     cover: 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;overflow:auto;margin:0;padding:24px 16px;' +
@@ -257,8 +256,6 @@
       var get = look(el('li', '', ''), STEPS.li);
       get.appendChild(el('span', '', 'If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.'));
       var where = look(el('span', ''), STEPS.links);
-      where.appendChild(link(SITE, S.a));
-      where.appendChild(document.createTextNode(' · '));
       where.appendChild(link(RELEASES, S.a));
       get.appendChild(where);
       ol.appendChild(get);

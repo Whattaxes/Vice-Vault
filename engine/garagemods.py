@@ -10424,7 +10424,7 @@ def slots(mh):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# VICE VAULT (not part of Save Garage by NotHGM): LIFT, TYRE AND FITMENT SLOTS (EXPERIMENTAL, not tested in game).
+# VICE VAULT: LIFT, TYRE AND FITMENT SLOTS (EXPERIMENTAL, not tested in game).
 # A car's ride height, tyre size and width, track width, camber and rim offset are part words in its record: the game's
 # stat mods, cmn_statmod_<kind>_<NN> (the word is the joaat of the name). Found on 16 Dec 2026:
 #  * the user's Xbox saves of one Montagne Pickup before and after the Wasteland Off-Road lift kit: the kit put

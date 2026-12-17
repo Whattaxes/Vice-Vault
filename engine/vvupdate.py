@@ -1,4 +1,4 @@
-# Vice Vault (not part of Save Garage by NotHGM). GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vice Vault. GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Vice Vault's own updates (Save Garage's updater stays off: updater.VICE_VAULT_NO_UPDATES).
 
 WHERE A NEW VERSION COMES FROM
@@ -30,7 +30,7 @@ from pathlib import Path
 import ed25519
 import updater
 
-VV_VERSION = '0.2.7'
+VV_VERSION = '0.2.8'
 # owner/repo of Vice Vault's public GitHub repository; '' keeps update checks off
 VV_REPO = os.environ.get('VICEVAULT_REPO_TEST', 'Whattaxes/Vice-Vault') if os.environ.get('VICEVAULT_UPDATE_SERVER') else 'Whattaxes/Vice-Vault'
 PUBLIC_KEY = bytes.fromhex('9f9f6e620c8f97471b7172808f85c23a48f28c949fb2ca5261fd8e39011a543c')

@@ -28,7 +28,6 @@
   <script src="appearance.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
-  <script defer src="discord-invite.js"></script>
   <script defer src="tested-status.js"></script>
   <script defer src="art/pictures.js"></script>
   <link rel="stylesheet" href="platform-choice.css">
@@ -47,7 +46,7 @@
   <script defer src="npcfaces.js"></script>
   <script defer src="app.js"></script>
   <script defer src="vv-update.js"></script>
-  <!-- Vice Vault: the arcade cabinet look (loads last, over Save Garage's design system) -->
+  <!-- Vice Vault: the arcade cabinet look (loads last) -->
   <link rel="stylesheet" href="vv-arcade.css">
 </head>
 <body>
@@ -177,8 +176,6 @@
         <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
         <button class="mast-pill find-pill" id="find-pill" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Find a feature</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
-        <button class="mast-pill" id="discord-pill" type="button" data-act="go" data-view="discord" title="Save Garage’s Discord (the original project)"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="mast-pill-label">Save Garage Discord</span></button>
-        <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
     </div>
@@ -191,7 +188,7 @@
   <footer class="foot">
     <p class="credit">GTA VI artwork © Rockstar Games. Vice Vault is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
     <div class="foot-row">
-      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Vice Vault is a modified version of Save Garage, not the official one, and is not made, checked or supported by NotHGM.</span> <span data-no-i18n>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</span>. <span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://savegarage.dev/support" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the original Save Garage</a></span></span>
+      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Vice Vault is a modified version of Save Garage, not the official one, and is not made, checked or supported by NotHGM.</span> <span data-no-i18n>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</span>. <span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty.</span></span>
       <span class="foot-actions"><button class="link" type="button" data-act="go" data-view="help">Help</button><span id="version"></span><button class="link" id="quit" type="button" hidden>Quit Vice Vault</button></span>
       <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
     </div>
