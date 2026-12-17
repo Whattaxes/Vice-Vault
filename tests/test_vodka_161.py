@@ -545,7 +545,7 @@ class Page(unittest.TestCase):
 
     def test_find_a_feature(self):
         find = between('const FIND = [', '  // the problems players')
-        m = re.search(r"\['VODKA on this PC', \['Connect'\], '([^']*)', \{view: 'connect', open: 'vodka', find: 'VODKA on this PC'\}\]", find)
+        m = re.search(r"\['VODKA on this PC', \['Plug In'\], '([^']*)', \{view: 'connect', open: 'vodka', find: 'VODKA on this PC'\}\]", find)
         self.assertTrue(m)
         for w in ('vodka', 'pc port', 'larp', 'pc save'):
             self.assertIn(w, m.group(1))
@@ -596,7 +596,7 @@ here = true; vodka = {supported: false, folders: []}; out.mac = [vodkaChoice(), 
 console.log(JSON.stringify(out));"""
         out = node(script)
         self.assertEqual(out['unknown'], ['', '', ''])                          # nothing until the status says so
-        self.assertIn('data-act="vodka-pick"', out['choice'])
+        self.assertIn('vodka-panel', out['choice'])            # Vice Vault: the PC's own card is in platform-choice.js; its saves open here
         self.assertIn('PC ports on this PC', out['choice'])
         self.assertIn(RISK, out['choice'])
         self.assertIn('data-keep="vodka" open', out['choice'])

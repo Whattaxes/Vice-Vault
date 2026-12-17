@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 !include "FileFunc.nsh"
 
 !define APPNAME "Vice Vault"
-!define VERSION "0.2.3"
+!define VERSION "0.2.4"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ViceVault"
 
 Name "${APPNAME}"
@@ -14,7 +14,7 @@ InstallDir "$LOCALAPPDATA\Programs\Vice Vault"
 InstallDirRegKey HKCU "Software\ViceVault" "InstallDir"
 RequestExecutionLevel user
 BrandingText "Vice Vault ${VERSION} - based on Save Garage by NotHGM"
-VIProductVersion "0.2.3.0"
+VIProductVersion "0.2.4.0"
 VIAddVersionKey "ProductName" "Vice Vault"
 VIAddVersionKey "FileDescription" "Vice Vault setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
@@ -42,7 +42,15 @@ Function .onInit
   StrCpy $IsUpdate 0
   ${GetParameters} $R0
   ${GetOptions} $R0 "/UPDATE" $R1
-  IfErrors done
+  IfErrors 0 isupdate
+  ; a normal install: Vice Vault must be closed first, or its files can't be replaced
+  check:
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "Local\ViceVaultApp") p .r3'
+    IntCmp $3 0 done
+    System::Call 'kernel32::CloseHandle(p r3)'
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Vice Vault is open. Close its window, then press Retry." /SD IDCANCEL IDRETRY check
+    Abort
+  isupdate:
   StrCpy $IsUpdate 1
   StrCpy $R2 0
   wait:

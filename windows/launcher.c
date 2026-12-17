@@ -114,7 +114,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
     SetEnvironmentVariableW(L"SAVEGARAGE_NO_BROWSER", L"1");                      /* the window below shows the editor */
     SetEnvironmentVariableW(L"VICEVAULT_PHONE_PAGE", phone ? L"1" : NULL);         /* phone mode: its QR page in the browser */
     SetEnvironmentVariableW(L"SAVEGARAGE_LIFELINE", L"stdin");
-    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.3");
+    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.4");
     SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"VICEVAULT_PHONE", phone ? L"1" : NULL);

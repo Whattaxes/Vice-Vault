@@ -16,7 +16,7 @@
   function platformChoiceHTML(other = '') {
     return `<div class="sgpm" data-sgpm-screen="platform">
       <section class="title-card st3-head"><span class="step-chips"><span class="chip"><span class="st3-here">Now playing:</span> <span>Step 1</span></span></span><h1>Select your player</h1>
-        <p>Vice Vault is built for Xbox Series saves, through your Xbox cloud saves on this PC. It also edits PS5 saves.</p></section>
+        <p>Vice Vault is built for Xbox Series saves, through your Xbox cloud saves on this PC. It also edits PS5 saves and the PC versions’ saves.</p></section>
       <div class="sgpm-platforms" role="group" aria-label="Select your player">
         <button class="sgpm-choice vv-main" type="button" data-sgpm-choice="xbox">
           <span class="vv-player" aria-hidden="true" data-no-i18n>1P · MAIN</span>
@@ -30,6 +30,12 @@
           <svg class="icon" aria-hidden="true"><use href="#i-console"/></svg>
           <span class="sgpm-name">PS5</span>
           <span class="sgpm-note">Pair with your PS5 over your home network.</span>
+        </button>
+        <button class="sgpm-choice sgpm-pc" type="button" data-act="vodka-pick">
+          <span class="vv-player" aria-hidden="true" data-no-i18n>3P · PC</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-pc"/></svg>
+          <span class="sgpm-name">PC (Americas Launcher)</span>
+          <span class="sgpm-note">Vodka, Darner, VIctory, CNF-Larp and the other runners on this PC. No PS5 or GarlicSaves account needed.</span>
         </button>
       </div>${other}
     </div>`;

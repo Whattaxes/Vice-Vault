@@ -180,7 +180,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 .cash { color: #7dffb0 !important; }
 
 /* ------------------------------------------------------------ SELECT YOUR PLAYER (Xbox first) */
-.sgpm-platforms { display: grid !important; grid-template-columns: 1.3fr 1fr !important; gap: 1rem !important; }
+.sgpm-platforms { display: grid !important; grid-template-columns: 1.3fr 1fr 1fr !important; gap: 1rem !important; }
 .sgpm-choice { display: grid !important; gap: .55rem; align-content: start; padding: 1.3rem !important; text-align: start;
   background: var(--vv-s1) !important; border: 1px solid var(--vv-line) !important; color: var(--vv-text); }
 .sgpm-choice:hover { border-color: var(--vv-blue) !important; }

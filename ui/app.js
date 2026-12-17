@@ -2349,7 +2349,10 @@
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Logged in to GarlicSaves'];
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
       : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Vice Vault is taking long to answer</b></span>' : '';
-    const html = st.localEdit ? [down,
+    // Vice Vault: while the player picks Xbox, PS5 or PC, or works on a PC version's saves, nothing about the PS5 or
+    // GarlicSaves: only a PS5 needs them
+    const pcOnly = !!window.SGPlatformChoice?.needsChoice?.();
+    const html = pcOnly && !st.localEdit ? [down, vodkaHere() ? '<span class="pill"><span class="dot ok"></span>PC saves: no PS5 or GarlicSaves needed</span>' : ''].join('') : st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
       down,
       c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 linked</span>',
@@ -3944,9 +3947,7 @@
   // on Choose your console (Windows), under the two consoles and Open a save file from this computer
   function vodkaChoice() {
     vodkaLoad();
-    return vodkaHere() ? `<button class="sgpm-choice sgpm-local sgpm-vodka" type="button" data-act="vodka-pick">${ic('pc')}
-        <span class="sgpm-name">PC ports on this PC</span>${riskTag('vodka')}
-        <span class="sgpm-note">For GTA VI played with Americas Launcher or VODKA on this computer: open its saves, edit them, and put them back.</span></button>${vodkaFold()}` : '';
+    return vodkaHere() ? vodkaFold() : '';      // Vice Vault: the PC is the third player card above (platform-choice.js); its saves open here
   }
   // on Find your PS5 (Windows after choosing PS5, and Linux): one more way in, beside Open a save on this computer
   function vodkaConnect() {

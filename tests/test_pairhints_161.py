@@ -87,7 +87,7 @@ class XboxNeedsWindows(unittest.TestCase):
           %s
           const P = window.SGPlatformChoice; P.setSupported(%s);
           console.log(JSON.stringify({platform: P.getPlatform(), needs: P.needsChoice(), wanted: P.wantedXbox()}));"""
-                        % ("'save-garage-platform': %s" % json.dumps(stored) if stored else '', CHOICE, json.dumps(supported)))
+                        % ("'vice-vault-platform': %s" % json.dumps(stored) if stored else '', CHOICE, json.dumps(supported)))
 
     def test_a_kept_xbox_choice_falls_back_to_the_ps5_and_is_named(self):
         self.assertEqual(self.choice('xbox', False), {'platform': 'playstation', 'needs': False, 'wanted': True})
