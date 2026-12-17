@@ -11207,7 +11207,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('busy')
                 fetch = updater.Fetcher(G.proxy, user_agent='ViceVault-update/' + vvupdate.VV_VERSION)
                 try:
-                    return self._send(200, vvupdate.install(fetch, DATA, lambda: (kill_proc(), cleanup_session_pairings(), awake_off(), os._exit(0))))
+                    return self._send(200, vvupdate.install_async(fetch, DATA, lambda: (print('update: closing', flush=True), os._exit(0))))
                 except updater.UpdateError as e:
                     return self._send(409, {'error': 'update_failed', 'detail': getattr(e, 'code', '') + ': ' + str(getattr(e, 'detail', e))[:200]})
             if path == '/api/quit':

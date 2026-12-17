@@ -30,7 +30,7 @@ from pathlib import Path
 import ed25519
 import updater
 
-VV_VERSION = '0.2.6'
+VV_VERSION = '0.2.7'
 # owner/repo of Vice Vault's public GitHub repository; '' keeps update checks off
 VV_REPO = os.environ.get('VICEVAULT_REPO_TEST', 'Whattaxes/Vice-Vault') if os.environ.get('VICEVAULT_UPDATE_SERVER') else 'Whattaxes/Vice-Vault'
 PUBLIC_KEY = bytes.fromhex('9f9f6e620c8f97471b7172808f85c23a48f28c949fb2ca5261fd8e39011a543c')
@@ -161,6 +161,28 @@ def install(fetch, data_dir, quit_app):
         raise
     with _lock:
         _state.update(status='installing')
-    _launch([str(dest), '/S', '/UPDATE'])
-    threading.Timer(2.5, quit_app).start()      # the page gets its answer first; the installer waits for Vice Vault to close
+    # the launcher (ViceVault.exe) runs the installer once the engine has ended and its window is closed: it reads
+    # this file, so nothing the engine starts has to outlive the engine (0.2.7; before, the engine started it itself)
+    import json
+    (out / 'pending.json').write_text(json.dumps({'installer': str(dest), 'version': latest}, ensure_ascii=False), 'utf-8')
+    print('update: %s checked and ready; Vice Vault closes so the launcher can install it' % name, flush=True)
+    threading.Timer(2.5, quit_app).start()      # the page gets its answer first
+    return public()
+
+
+def install_async(fetch, data_dir, quit_app):
+    """install() on its own thread: the page's request returns at once and the bar follows the status."""
+    def run():
+        try:
+            install(fetch, data_dir, quit_app)
+        except Exception as e:
+            print('update: failed: %s' % e, flush=True)
+            with _lock:
+                _state.update(status='available', error=str(e)[:200])
+    with _lock:
+        if _state['status'] != 'available':
+            raise updater.UpdateError('nothing', 'no newer version, or one is already downloading')
+    if not installed_app():
+        raise updater.UpdateError('not_installed', 'only the installed app updates itself')
+    threading.Thread(target=run, daemon=True).start()
     return public()

@@ -2,8 +2,8 @@
 1 ICON "icon.ico"
 1 24 "app.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,2,6,0
-PRODUCTVERSION 0,2,6,0
+FILEVERSION 0,2,7,0
+PRODUCTVERSION 0,2,7,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -13,9 +13,9 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Vice Vault (based on Save Garage by NotHGM)"
       VALUE "FileDescription", "Vice Vault - GTA VI save editor"
-      VALUE "FileVersion", "0.2.6"
+      VALUE "FileVersion", "0.2.7"
       VALUE "ProductName", "Vice Vault"
-      VALUE "ProductVersion", "0.2.6"
+      VALUE "ProductVersion", "0.2.7"
       VALUE "LegalCopyright", "GNU GPL v3. A modified version of Save Garage by NotHGM."
       VALUE "OriginalFilename", "ViceVault.exe"
     END

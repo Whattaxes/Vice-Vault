@@ -21,6 +21,7 @@
 #include <bcrypt.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <string.h>
 
 #define TITLE L"Vice Vault"
 
@@ -46,6 +47,47 @@ static BOOL CALLBACK close_window(HWND h, LPARAM lp) {
     if (hit) PostMessageW(h, WM_CLOSE, 0, 0);
     (void)lp;
     return TRUE;
+}
+
+/* An update the engine downloaded and checked (vvupdate.py writes <data>\update\pending.json and ends): its installer
+   runs from here, after the engine and its window are gone, so nothing has to outlive the engine's job. Only an
+   installer inside <data>\update named ViceVault-Setup-*.exe is run. */
+static int file_exists(const wchar_t *p);
+static void run_pending_update(const wchar_t *data, HANDLE mtx) {
+    wchar_t pend[MAX_PATH], upd[MAX_PATH];
+    _snwprintf(upd, MAX_PATH, L"%s\\update\\", data);
+    _snwprintf(pend, MAX_PATH, L"%s\\update\\pending.json", data);
+    HANDLE f = CreateFileW(pend, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    char buf[4096]; DWORD n = 0;
+    BOOL ok = ReadFile(f, buf, sizeof buf - 1, &n, NULL);
+    CloseHandle(f);
+    DeleteFileW(pend);                                     /* tried once: a failed install isn't retried at every close */
+    if (!ok) return;
+    buf[n] = 0;
+    char *k = strstr(buf, "\"installer\"");
+    if (!k) return;
+    k = strchr(k + 11, '"');
+    if (!k) return;
+    k++;
+    char path8[1024]; int j = 0;
+    for (; *k && *k != '"' && j < 1000; k++) {             /* the JSON string, with \\ for each backslash */
+        if (*k == '\\' && k[1]) { k++; if (*k != '\\' && *k != '/') return; }
+        path8[j++] = *k;
+    }
+    path8[j] = 0;
+    wchar_t inst[MAX_PATH];
+    if (!MultiByteToWideChar(CP_UTF8, 0, path8, -1, inst, MAX_PATH)) return;
+    const wchar_t *name = wcsrchr(inst, L'\\');
+    if (_wcsnicmp(inst, upd, wcslen(upd)) != 0 || !name || wcschr(inst + wcslen(upd), L'\\') || wcsstr(inst, L"..")
+        || _wcsnicmp(name + 1, L"ViceVault-Setup-", 16) != 0 || _wcsicmp(inst + wcslen(inst) - 4, L".exe") != 0 || !file_exists(inst))
+        return;
+    if (mtx) { ReleaseMutex(mtx); CloseHandle(mtx); }   /* the installer waits for this to go */
+    wchar_t cl[MAX_PATH + 32];
+    _snwprintf(cl, MAX_PATH + 32, L"\"%s\" /S /UPDATE", inst);
+    STARTUPINFOW si; ZeroMemory(&si, sizeof si); si.cb = sizeof si;
+    PROCESS_INFORMATION pi;
+    if (CreateProcessW(inst, cl, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
 }
 
 static void fail(const wchar_t *msg) { MessageBoxW(NULL, msg, TITLE, MB_OK | MB_ICONERROR); ExitProcess(1); }
@@ -88,7 +130,6 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
         MessageBoxW(NULL, L"Vice Vault is already open. Close its window first to start it again.", TITLE, MB_OK | MB_ICONINFORMATION);
         return 0;
     }
-    (void)mtx;
 
     WSADATA wsa; WSAStartup(MAKEWORD(2, 2), &wsa);
 
@@ -127,7 +168,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
     SetEnvironmentVariableW(L"VICEVAULT_PHONE_PAGE", phone ? L"1" : NULL);         /* phone mode: its QR page in the browser */
     SetEnvironmentVariableW(L"SAVEGARAGE_LIFELINE", L"stdin");
     SetEnvironmentVariableW(L"VICEVAULT_APP", L"1");                               /* and ends when its page is gone (page_watch) */
-    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.6");
+    SetEnvironmentVariableW(L"SAVEGARAGE_SHELL", L"windows-vv/0.2.7");
     SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"VICEVAULT_PHONE", phone ? L"1" : NULL);
@@ -218,5 +259,6 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show) {
     CloseHandle(wr);                                             /* the lifeline: the engine exits */
     if (WaitForSingleObject(pi.hProcess, 8000) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 0);
     CloseHandle(job);
+    run_pending_update(data, mtx);                               /* an update the engine got ready: install it now */
     return 0;
 }

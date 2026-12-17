@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 !include "FileFunc.nsh"
 
 !define APPNAME "Vice Vault"
-!define VERSION "0.2.6"
+!define VERSION "0.2.7"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ViceVault"
 
 Name "${APPNAME}"
@@ -14,7 +14,7 @@ InstallDir "$LOCALAPPDATA\Programs\Vice Vault"
 InstallDirRegKey HKCU "Software\ViceVault" "InstallDir"
 RequestExecutionLevel user
 BrandingText "Vice Vault ${VERSION} - based on Save Garage by NotHGM"
-VIProductVersion "0.2.6.0"
+VIProductVersion "0.2.7.0"
 VIAddVersionKey "ProductName" "Vice Vault"
 VIAddVersionKey "FileDescription" "Vice Vault setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
