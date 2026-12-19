@@ -124,7 +124,7 @@ const ctx = {
   wdRender() { calls.push('wdRender'); }, renderPending() {}, renderCounts() {}, $: () => null, $$: () => [], CSS: {escape: s => s},
   localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }}, loading: t => `<loading ${t}>`,
   whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), findGo: g => calls.push('findGo:' + JSON.stringify(g)),
-  api: async u => { calls.push('api:' + u); if (answer instanceof Error) throw answer; return JSON.parse(JSON.stringify(answer)); },
+  api: async u => { if (u === '/api/vv-looks') return {looks: []}; calls.push('api:' + u); if (answer instanceof Error) throw answer; return JSON.parse(JSON.stringify(answer)); },
   setTimeout: f => { timers.push(f); },
   document: {addEventListener() {}, activeElement: null, body: {}}, main: {querySelector: () => null}, mmJoaat: t => t,
   JSON, Object, Array, Number, String, console, Promise, Set, Map, Math, Date,

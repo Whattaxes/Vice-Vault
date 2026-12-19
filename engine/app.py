@@ -10573,6 +10573,9 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, key_service_check())
         if path == '/api/firewall':                    # Windows only: the inbound rules pairing needs, the network profile, third-party firewalls (read only)
             return self._send(200, winfirewall.status(FW_PROGRAM))
+        if path == '/api/vv-looks':                   # Vice Vault: saved character looks (vvlooks.py), kept on this PC
+            import vvlooks
+            return self._send(200, {'looks': vvlooks.load(DATA)})
         if path == '/api/vv-update':                  # Vice Vault's own updates (vvupdate.py): is a newer version out?
             q = parse_qs(url.query)
             fetch = updater.Fetcher(G.proxy, user_agent='ViceVault-update-check/' + vvupdate.VV_VERSION)
@@ -11142,6 +11145,22 @@ class H(BaseHTTPRequestHandler):
                 if not isinstance(ids, list) or not ids or len(ids) > 64 or not all(isinstance(i, str) and 0 < len(i) <= 1024 for i in ids):
                     raise Fail('bad_request')
                 return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
+            if path == '/api/vv-looks':               # Vice Vault: keep, rename or forget a saved character look (no save read or written)
+                import vvlooks
+                body = body if isinstance(body, dict) else {}
+                op = body.get('op')
+                try:
+                    if op == 'add':
+                        looks = vvlooks.add(DATA, body.get('who'), body.get('name'), body.get('pick'))
+                    elif op == 'remove':
+                        looks = vvlooks.remove(DATA, str(body.get('id') or ''))
+                    elif op == 'rename':
+                        looks = vvlooks.rename(DATA, str(body.get('id') or ''), body.get('name'))
+                    else:
+                        raise Fail('bad_request')
+                except ValueError as e:
+                    return self._send(400, {'error': str(e) or 'bad_request'})
+                return self._send(200, {'looks': looks})
             if STATE.get('localEdit'):
                 xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network', '/api/vv-update/install',

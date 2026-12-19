@@ -375,3 +375,13 @@ body:has(main > .edit-nav) .pending { inset-inline-start: 0 !important; }
 /* 0.2.9: the version, always at the top under the wordmark */
 .vv-ver { display: inline-block; margin-top: 4px; padding: 1px 7px; border: 1px solid var(--vv-pink); border-radius: 3px;
   font: .5rem/1.5 var(--vv-pixel); letter-spacing: .12em; color: var(--vv-pink); text-shadow: 0 0 6px rgb(255 60 170 / .6); align-self: flex-start; }
+
+/* 0.3.0: saved character looks (Body Swap) */
+.vv-cfg { margin-bottom: 1rem; }
+.vv-cfg-save { gap: .6rem; align-items: center; margin: .4rem 0 .6rem; }
+.vv-cfg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.vv-cfg-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .5rem .7rem;
+  border: 1px solid rgb(0 220 255 / .35); border-radius: 4px; background: rgb(20 8 40 / .55); }
+.vv-cfg-b { display: grid; gap: .15rem; min-width: 12rem; flex: 1; }
+.vv-cfg-b strong { color: var(--vv-pink); }
+.vv-cfg-act { gap: .4rem; }

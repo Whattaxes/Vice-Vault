@@ -177,7 +177,7 @@ const ctx = {
   wdRender() {}, renderPending() {}, renderCounts() {}, renderMain() { calls.push('renderMain'); }, $: () => null, $$: () => [], CSS: {escape: s => s},
   localStorage: {getItem: () => null, setItem() {}}, loading: t => `<loading ${t}>`,
   whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), findGo: () => {},
-  api: async u => { calls.push('api:' + u); return {assets: {base}}; },
+  api: async u => { if (u === '/api/vv-looks') return {looks: []}; calls.push('api:' + u); return {assets: {base}}; },
   m3dFetchJson: async u => { calls.push('fetch:' + u); return ctx.thumbs; }, setTimeout: () => {},
   document: {addEventListener() {}, activeElement: null, body: {}}, main: {querySelector: () => null}, mmJoaat: t => t,
   SGNpcFaces: F, URL, JSON, Object, Array, Number, String, console, Promise, Set, Map, Math, Date,

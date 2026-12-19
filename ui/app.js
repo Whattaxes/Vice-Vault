@@ -11148,9 +11148,92 @@
     wdRender(true);
     $(`[data-cl-addpieces][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
+
+  // ---- Saved looks (Vice Vault 0.3.0, engine/vvlooks.py): a Body Swap pick (the look, its parts, own skin, add pieces,
+  // the body sliders and custom hashes) kept by name on this PC (<data>/vv-saved-looks.json, not in the browser, so it
+  // survives another port), to stage again for Lucia or Jason in any save. Using one stages it exactly as picking it by
+  // hand (onCharLooks' own set), so every check still runs when the edits are saved.
+  const VV_CFG_KEYS = ['preset', 'parts', 'ownSkin', 'addPieces', 'shape', 'custom'];
+  const vvCfgOf = pick => {
+    if (!pick || pick.restore || pick.preset === 'own') return null;
+    const o = {};
+    for (const k of VV_CFG_KEYS) if (pick[k] != null) o[k] = pick[k];
+    if (o.shape && !Object.keys(o.shape).length) delete o.shape;
+    if (o.custom && !o.custom.length) delete o.custom;
+    return o.preset || o.shape || o.custom ? o : null;
+  };
+  function vvCfgLoad() {
+    if (S.vvLooks || S.vvLooksBusy) return;
+    if (typeof api !== 'function') { S.vvLooks = []; return; }   // the tests' isolated page
+    S.vvLooksBusy = true;
+    api('/api/vv-looks').then(r => { S.vvLooks = Array.isArray(r?.looks) ? r.looks : []; }, () => { S.vvLooks = []; })
+      .finally(() => { S.vvLooksBusy = false; wdRender(true); });
+  }
+  function vvCfgSummary(R, who, x) {
+    const p = x.pick || {}, bits = [];
+    if (p.preset) {
+      const pr = (R?.presets?.[who] || []).find(y => y.id === p.preset);
+      bits.push(pr ? pr.name : p.preset);
+      if (p.parts?.length) bits.push(p.parts.join(', '));
+    }
+    const ns = Object.keys(p.shape || {}).length, nc = (p.custom || []).length;
+    if (ns) bits.push(ns === 1 ? '1 body slider' : nf.format(ns) + ' body sliders');
+    if (nc) bits.push(nc === 1 ? '1 custom hash' : nf.format(nc) + ' custom hashes');
+    return bits.join(' · ');
+  }
+  function vvCfgHtml(s, who, R, pick, on) {
+    vvCfgLoad();
+    const mine = (S.vvLooks || []).filter(x => x.who === who), cur = vvCfgOf(pick);
+    const nm = who === 'jason' ? 'Jason' : 'Lucia';
+    const rows = !S.vvLooks ? `<p class="note">${esc('Loading your saved looks…')}</p>`
+      : !mine.length ? `<p class="note">${esc(`No saved looks for ${nm} yet. Pick a look below (and set the body sliders if you like), then come back here and save it.`)}</p>`
+      : `<ul class="vv-cfg-list" role="list">${mine.map(x => {
+          const pr = x.pick?.preset ? (R?.presets?.[who] || []).find(y => y.id === x.pick.preset) : null;
+          const gone = x.pick?.preset && R?.presets?.[who] && !pr && !R.presetsLazy;
+          return `<li class="vv-cfg-row"><div class="vv-cfg-b"><strong data-no-i18n>${esc(x.name)}</strong><span class="note" data-no-i18n>${esc(vvCfgSummary(R, who, x))}</span></div>
+            <div class="row vv-cfg-act"><button type="button" class="btn small" data-act="cl-cfg-use" data-who="${who}" data-id="${esc(x.id)}" ${on && !gone ? '' : 'disabled'}>${esc('Use')}</button>
+            <button type="button" class="btn small quiet" data-act="cl-cfg-ren" data-who="${who}" data-id="${esc(x.id)}">${esc('Rename')}</button>
+            <button type="button" class="btn small quiet" data-act="cl-cfg-x" data-who="${who}" data-id="${esc(x.id)}">${esc('Delete')}</button></div></li>`;
+        }).join('')}</ul>`;
+    return `<section class="group vv-cfg" aria-labelledby="vv-cfg-h"><div class="ns-pick-head"><h3 id="vv-cfg-h">${esc(`${nm}’s saved looks`)}</h3></div>
+        <p class="note">${esc('Keep a look you picked, with its parts and body sliders, to use again in any save. Saved looks stay on this PC.')}</p>
+        <div class="row vv-cfg-save"><button type="button" class="btn small" data-act="cl-cfg-save" data-who="${who}" ${cur ? '' : 'disabled'}>${ic('plus')}<span>${esc('Save the current pick')}</span></button>
+          ${cur ? '' : `<span class="note">${esc('Pick a look or set body sliders first.')}</span>`}</div>
+        ${rows}</section>`;
+  }
+  async function vvCfgAct(a, b, s, who) {
+    const id = b.dataset.id;
+    const post = async body => {
+      try { const r = await api('/api/vv-looks', body); S.vvLooks = r.looks || []; return true; }
+      catch (e) { toast(e.code === 'too_many' ? T('You have 200 saved looks already. Delete one first.') : e.code === 'bad_name' ? T('Give the look a name.') : T('Couldn’t save that look.'), 'error'); return false; }
+    };
+    if (a === 'cl-cfg-save') {
+      const cur = vvCfgOf(clEdit(draftOf(s.file).charLooks)[who]);
+      if (!cur) { toast(T('Pick a look or set body sliders first.')); return; }
+      const R = S.items[s.file]?.charLooks, pr = cur.preset ? (R?.presets?.[who] || []).find(y => y.id === cur.preset) : null;
+      const name = prompt(T('Name this look:'), pr?.name || (who === 'jason' ? 'Jason look' : 'Lucia look'));
+      if (name == null) return;
+      if (!name.trim()) { toast(T('Give the look a name.')); return; }
+      const same = (S.vvLooks || []).find(x => x.who === who && x.name.toLowerCase() === name.trim().toLowerCase());
+      if (same && !confirm(T(`Replace your saved look “${same.name}”?`))) return;
+      if (await post({op: 'add', who, name, pick: cur})) toast(T('Look saved. Find it under Saved looks.'), 'ok');
+    } else if (a === 'cl-cfg-ren') {
+      const x = (S.vvLooks || []).find(y => y.id === id);
+      if (!x) return;
+      const name = prompt(T('New name:'), x.name);
+      if (name == null || !name.trim() || name.trim() === x.name) return;
+      await post({op: 'rename', id, name});
+    } else if (a === 'cl-cfg-x') {
+      const x = (S.vvLooks || []).find(y => y.id === id);
+      if (!x || !confirm(T(`Delete your saved look “${x.name}”? This can’t be undone.`))) return;
+      await post({op: 'remove', id});
+    }
+    wdRender(true);
+  }
   async function onCharLooks(a, b) {
     const s = slotOf(S.slot), who = b.dataset.who;
     if (!s || !['lucia', 'jason'].includes(who)) return;
+    if (a === 'cl-cfg-save' || a === 'cl-cfg-ren' || a === 'cl-cfg-x') { await vvCfgAct(a, b, s, who); return; }
     if (a === 'cl-src' || a === 'cl-more') {      // the list's group pills and its next page (1.58.0, npcall)
       if (a === 'cl-src') { S.wd.clSrc = CL_GROUPS.some(([k]) => k === b.dataset.src) ? b.dataset.src : 'all'; S.wd.clLimit = CL_PAGE; }
       else S.wd.clLimit = (S.wd.clLimit || CL_PAGE) + CL_PAGE;
@@ -11216,6 +11299,21 @@
       toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
     }
     else if (!wdExp() && a !== 'cl-outfit') return;
+    else if (a === 'cl-cfg-use') {                            // Vice Vault 0.3.0: a saved look, staged as if picked by hand
+      const x = (S.vvLooks || []).find(y => y.id === b.dataset.id && y.who === who);
+      if (!x?.pick) return;
+      const p = x.pick.preset ? (R.presets?.[who] || []).find(y => y.id === x.pick.preset) : null;
+      if (x.pick.preset && !p) { toast(T('That look isn’t in this save’s list.'), 'error'); return; }
+      if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);
+      const v = JSON.parse(JSON.stringify(x.pick));
+      if (v.shape) for (const k of Object.keys(v.shape)) if ((c.shape?.[k] || '') === v.shape[k]) delete v.shape[k];   // already in the save: nothing to write
+      if (v.shape && !Object.keys(v.shape).length) delete v.shape;
+      if (!v.preset && !v.shape && !v.custom) { toast(T('This save already has that look’s body sliders.')); return; }
+      d.charLooks = clEdit(d.charLooks);
+      const hs = ahHashes(s.file, who);
+      d.charLooks[who] = hs.length && (v.preset || v.custom) ? {...v, hashes: hs} : v;
+      toast(T(`“${x.name}” picked. It is written when you save.`), 'ok');
+    }
     else if (a === 'cl-use') {
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);          // the own look (with the worn record and its pointers), kept before the first look is written
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
@@ -11820,7 +11918,7 @@
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsHashHtml(s, who, c, pick, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
-    return top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who);
+    return top + whoHtml + vvCfgHtml(s, who, R, pick, on) + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who);
   }
   // open NPC swap (for a character, or at its Advanced part); on another step it opens the Edit step first
   function nsOpen(who, adv) {
