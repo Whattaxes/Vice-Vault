@@ -19,7 +19,7 @@ def _no_save_left_decrypting():
         app.decrypts_idle(10)
 
 
-# Vice Vault 0.2.8: tests that check Save Garage's tester credits, "Tested on PS5" badges and claims, its Discord,
+# Vice Vault 0.2.8 and 0.4.0: tests that check the name Save Garage, its tester credits, "Tested on PS5" badges and claims, its Discord,
 # support and website links, words Vice Vault took out. Listed in tests/vv_removed_wording.txt and skipped.
 _VV_REMOVED = os.path.join(os.path.dirname(__file__), 'vv_removed_wording.txt')
 

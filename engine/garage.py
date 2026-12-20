@@ -1194,6 +1194,16 @@ its own record and plate, then change that plate with the parked-car plate edit 
 the game spawns a car without a record (it makes one for an undelivered edition car), keeps a donor record after it
 saves, shows a given garage on the map, and what a story safehouse out of order does.
 
+WHAT A STORY SAFEHOUSE OUT OF ORDER DOES (answered, GitHub #544, reporter on PS5): giving all four story safehouses at
+once (plus the not-in-game Ocean Beach garage and the two garages the game never sells) made a later chapter show every
+past and future home on the map as the current one, and stopped the Y Hotel valet (car service). Removing the extras
+and keeping the Y Hotel, via _apply_unown with the _unown_refusal check skipped, the ledger left alone and
+propertiesowned left as the game wrote it, made read() report problem None, kept every car, and on PS5 brought the
+valet back (one past house still showed on the map, so map state is partly separate). So Save Garage now (a) never
+hands these kinds over in a blanket give (GIVE_BREAKS_KINDS near EXPERIMENTAL_KINDS: giveStory is a per-item confirm,
+give_breaks_story without it) and (b) offers that recovery (properties.recover, _apply_unown recover=True; the Y Hotel
+is kept, safehouse_kept). Still wants a PS5 A/B on the recovery beyond the reporter's own validated case.
+
 RECORD NUMBERS (1.58.0; Discord thread 1580912338524053585, 1.57.0, likely PS5: "some of the cars that I added can't
   be called through ScooterBros ... The car isn't there, another car is, and the registration on that car has
   disappeared. The car that no longer had a registration was a car I already had"; tests/test_garage_callcar_158.py)
@@ -1486,6 +1496,30 @@ def _item_check(n, add):
         raise fl.FeatureError('item_limit', detail)
 GUID_GAP = 1000                                          # new GUIDs start this far above the save's highest
 EXPERIMENTAL_KINDS = ('safehouse', 'story', 'impound', 'unavailable')
+# GIVING A SAFEHOUSE OUT OF STORY ORDER BREAKS THE MAP AND THE VALET (GitHub #544, reporter on PS5): the story decides
+# which safehouse you have and when, and no game-written save owns two at once. A player with Experimental on gave every
+# property in one go, which handed over all four story safehouses (Jason's safehouse, the Port Gellhorn motel, the Y
+# Hotel, the Billionaire penthouse), the not-in-game Ocean Beach garage (NOT_IN_GAME) and the two garages the game never
+# sells (kind 'unavailable'). In a later chapter every past and future safehouse then showed on the map as the current
+# home, and the Y Hotel valet ("car service") stopped working. So these kinds are never handed over by a blanket give:
+# giving one needs the per-item confirm list properties.giveStory as well as "experimental": true (give_breaks_story
+# without it, naming the property), so a one-click "give all" can never silently break a story safehouse or the valet.
+# A normal Vice City Real Estate garage is given as before. Impound lots stay out of this (every save has them already
+# and giving one breaks nothing): they are given with "experimental" as before.
+GIVE_BREAKS_KINDS = ('safehouse', 'story', 'unavailable')
+# The Y Hotel: the valet lives here. The PS5 recovery (RECOVERY below) keeps it; removing it is refused (safehouse_kept).
+VALET_SAFEHOUSE = 0x5c9c70e7
+
+
+def _give_breaks_story(pid):
+    """True for a property whose out-of-order give breaks the map or the valet (GIVE_BREAKS_KINDS or NOT_IN_GAME)."""
+    return PROPERTIES[pid]['kind'] in GIVE_BREAKS_KINDS or pid in NOT_IN_GAME
+
+
+def _recoverable(pid):
+    """True for a property the PS5 recovery (RECOVERY) may remove even though Remove a garage refuses it: a story
+    safehouse (but never the Y Hotel, whose valet is kept), a story property, an unavailable garage or NOT_IN_GAME."""
+    return pid != VALET_SAFEHOUSE and (PROPERTIES[pid]['kind'] in GIVE_BREAKS_KINDS or pid in NOT_IN_GAME)
 # GARAGES THE GAME DOESN'T SHOW (1.62.0; Discord, biggestcomet41, a 100% Ultimate Edition save): properties the game's
 # item list has and Save Garage could give, but which no game-written save holds and for which the game shows no garage.
 # 1d285cdb is property_ocean_beach_garage (its name by its hash; the Ocean Beach garage's label came from that name, not
@@ -1720,6 +1754,16 @@ CRASH_WARN_TEXT = ('Some players report this can crash the game when it is spawn
                    'your save before you load it.')
 CRASH_WARN_MODELS = frozenset({J('marshall'), J('pulsebike'), J('riot')})
 CRASH_WARN_POLICE_SPEC = frozenset({J('sovereign107'), J('riot')})
+# BOOST ON A VEHICLE WITH NO ENGINE TO TUNE (1.64.0, branch nitrocrash-164; Discord #support, rcg5). The game's vehicle
+# data gives a few utility and emergency vehicles a boost slot (nitrous or KERS) but no real engine to tune, and fitting
+# one crashes the game when the vehicle is called or spawned: "nitro on my firetruck crashed the game after calling
+# scooterbros" and "wheel chair with nitro crashes the app too when calling it in" (msg ids 1581499561476620391,
+# 1581500555354705923). A curated set, like CRASH_WARN_MODELS, extended as reports are confirmed. Unlike the
+# spawn/call crash warnings above (a warning only, the save still written), a boost here is refused (mod_boost_crash):
+# it has no benefit on these vehicles and only breaks the save, so Save Garage won't write it. Clearing the slot back to
+# stock (part None) is still allowed, so a save that already has one can be fixed.
+BOOST_CRASH_MODELS = frozenset({J('firetruk2'), J('wheelchair')})
+BOOST_WORDS = frozenset({J('nitrous_boost_basic'), 0x1b6f6504})   # the two boost part words: Nitrous Boost, KERS Boost
 # CRASH-PRONE CALLS OF ADDED ROAD CARS (1.57.0, branch addcar-157; dev_scratch/research/addcar-157.md). Ordinary cars
 # added in a garage spot that players report crash the game when ScooterBrothers delivers them, while the same models
 # bought in the game are reported to work. {model: why it is listed}. The records these models get were compared field
@@ -2515,7 +2559,9 @@ def _mod_set(raw):
 def _check_mods(mh, pairs, force=False):
     """Refuse a set that the model can't take (MODS): mod_wrong_slot (the model has no such slot, or the part is one of
     its parts of another slot), mod_tracker (a tracker word or the marker, never written: TRACKERS), mod_unknown_part
-    (not a part of that slot of the model), mod_no_stock (null on a slot every configuration of the model fills).
+    (not a part of that slot of the model), mod_no_stock (null on a slot every configuration of the model fills),
+    mod_boost_crash (a nitrous/KERS boost on a vehicle the game crashes with one fitted: BOOST_CRASH_MODELS; refused even
+    under force, as mod_tracker is, since it only breaks the save; clearing the slot to stock is still allowed).
     Returns {slot: (word or None, item or 0)}.
 
     force (the Mod shop's experimental FORCE override, OFFLINE only): let a part through that the model's own data does
@@ -2532,6 +2578,8 @@ def _check_mods(mh, pairs, force=False):
     for slot, part in pairs:
         if slot == 'light_tint_rear' and part == REAR_TINT_NONE:
             part = None                                   # REAR TINT NONE: no rear tint is no word, as the game keeps it
+        if slot == 'boost' and part is not None and mh in BOOST_CRASH_MODELS:
+            raise fl.FeatureError('mod_boost_crash')      # BOOST ON A VEHICLE WITH NO ENGINE: refused even under force
         if slot not in sl:
             if not force:
                 raise fl.FeatureError('mod_wrong_slot')
@@ -2699,6 +2747,10 @@ def _swap_changes(st, sw):
     put, taken = [], set()
     for w in sw['put']:                                  # a shop part of one of the model's slots: that slot's old word out
         slots = [slot for slot, o in opts.items() if w in o or g154.LOOSE_SLOT.get(w) == slot]
+        # BOOST ON A VEHICLE WITH NO ENGINE: refuse via the studio swap too, as _check_mods does. The 1.54 slot data has
+        # no boost slot, so the boost word is matched directly rather than by slot.
+        if w in BOOST_WORDS and st['model'] in BOOST_CRASH_MODELS:
+            raise fl.FeatureError('mod_boost_crash')
         if any(sl in taken for sl in slots):             # one part per slot: the first put for a slot wins (the game takes
             continue                                     # one part of a slot: two spoilers don't show, 2026-12-11)
         taken |= set(slots)
@@ -2762,6 +2814,15 @@ def _protection_weak(words):
 def _protection_stacked(words):
     return bool(words) and PROTECTION_WORDS.issubset(words) and \
         sum(w in PROTECTION_WORDS for w in words) == len(PROTECTION_WORDS)
+
+
+def _protection_tyres_dropped(words):
+    """The in-game wheel-change signature (WHEEL EDIT KEEPS BULLETPROOF, Discord red.john666): the car keeps its
+    bulletproof glass and body armour but the run-flat tyre armour layer is gone, which the game itself drops when
+    the wheels are changed in game. Read of the save only; Make Bulletproof fits the full set back. Not a weak-body
+    car (that is _protection_weak) and not an already full set."""
+    p = _protection(words)
+    return 'glass' in p and 'body' in p and 'tyres' not in p
 
 
 def _protection_ok(words):
@@ -4490,13 +4551,25 @@ def _choice(choice):
     props = choice.get('properties')
     adds = [] if adds is None else adds
     props = {} if props is None else props
-    if not isinstance(adds, list) or not isinstance(props, dict) or set(props) - {'give', 'ledger', 'remove'}:
+    if not isinstance(adds, list) or not isinstance(props, dict) or set(props) - {'give', 'ledger', 'remove', 'giveStory', 'recover'}:
         raise fl.FeatureError('bad_request')
     give = props.get('give')
     give = [] if give is None else give
     ledger = props.get('ledger', True)
     if not isinstance(give, list) or not isinstance(ledger, bool):
         raise fl.FeatureError('bad_request')
+    # GIVING A SAFEHOUSE OUT OF STORY ORDER: giveStory is the per-item confirm for the kinds a blanket give must never
+    # hand over (GIVE_BREAKS_KINDS, NOT_IN_GAME). A pid of those kinds in give but not in giveStory is give_breaks_story.
+    story_raw = props.get('giveStory')
+    story_raw = [] if story_raw is None else story_raw
+    if not isinstance(story_raw, list):
+        raise fl.FeatureError('bad_request')
+    story_ok = set()
+    for x in story_raw:
+        pid = _hexid(x, 'bad_request')
+        if pid not in PROPERTIES:
+            raise fl.FeatureError('unknown_property')
+        story_ok.add(pid)
     gives = []
     for x in give:
         pid = _hexid(x, 'bad_request')
@@ -4504,8 +4577,12 @@ def _choice(choice):
             raise fl.FeatureError('unknown_property')
         if (PROPERTIES[pid]['kind'] in EXPERIMENTAL_KINDS or pid in NOT_IN_GAME) and not exp:
             raise fl.FeatureError('experimental_only')
+        if _give_breaks_story(pid) and pid not in story_ok:
+            raise fl.FeatureError('give_breaks_story', property_label(pid))
         if pid not in gives:
             gives.append(pid)
+    if story_ok - set(gives):                           # a confirm for a property not being given is a bad request
+        raise fl.FeatureError('bad_request')
     # REMOVING A GARAGE (GitHub #313; EXPERIMENTAL): Vice City Real Estate garages only
     unown_raw = props.get('remove')
     unown_raw = [] if unown_raw is None else unown_raw
@@ -4524,6 +4601,29 @@ def _choice(choice):
         if pid not in unown:
             unown.append(pid)
     if unown and not exp:
+        raise fl.FeatureError('experimental_only')
+    # RECOVERY (GitHub #544; EXPERIMENTAL, PS5 A/B wanted): undo an out-of-order safehouse give. Removes the story
+    # safehouses (never the Y Hotel: its valet is kept), story properties, unavailable garages and NOT_IN_GAME that
+    # Remove a garage refuses with not_removable, leaving propertiesowned as the game wrote it and the bank history
+    # untouched (the inverse give never ran here). _apply_unown(recover=True) does the work.
+    recover_raw = props.get('recover')
+    recover_raw = [] if recover_raw is None else recover_raw
+    if not isinstance(recover_raw, list):
+        raise fl.FeatureError('bad_request')
+    recover = []
+    for x in recover_raw:
+        pid = _hexid(x, 'bad_request')
+        if pid not in PROPERTIES:
+            raise fl.FeatureError('unknown_property')
+        if pid == VALET_SAFEHOUSE:
+            raise fl.FeatureError('safehouse_kept', property_label(pid))
+        if not _recoverable(pid):                       # the recovery is only for the kinds Remove a garage refuses
+            raise fl.FeatureError('not_removable', '%s: the recovery is only for story safehouses and garages the game never sells; use Remove a garage for a normal garage' % property_label(pid))
+        if pid in gives or pid in unown:
+            raise fl.FeatureError('bad_request')        # given/removed and recovered in one edit
+        if pid not in recover:
+            recover.append(pid)
+    if recover and not exp:
         raise fl.FeatureError('experimental_only')
     out = []
     for a in adds:
@@ -4875,15 +4975,15 @@ def _choice(choice):
         raise fl.FeatureError('experimental_only')
     if renumber and not exp:                            # RECORD NUMBERS: not tested on a PS5
         raise fl.FeatureError('experimental_only')
-    if unown:                                           # no car goes into, or moves within, a garage that goes
-        gone = set(unown)
+    if unown or recover:                                # no car goes into, or moves within, a garage that goes
+        gone = set(unown) | set(recover)
         for a in out:
             sp = a.get('spot')
             if isinstance(sp, tuple) and sp and sp[0] in gone:
                 raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
         if any(mv['to'][0] in gone for mv in moves):
             raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
-    return {'add': out, 'give': gives, 'ledger': ledger, 'unown': unown, 'experimental': exp, 'autosave': autosave, 'plates': edits,
+    return {'add': out, 'give': gives, 'ledger': ledger, 'unown': unown, 'recover': recover, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
             'mods': mods, 'mmSwaps': swaps, 'finishes': finishes, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
             'condition': condition, 'renumber': renumber, 'bulletproof': protection}
@@ -5491,8 +5591,11 @@ def _plan_upgrades(req, s, v):
         g, up = hits[0]
         if len(hits) != 1 or up['why']:
             raise fl.FeatureError('read_only')
+        up_mh = next((h for h, m in MODELS.items() if m['name'] == up['model']), None)
         add, rows_spec, words = [], [], []
         for uid in e['add']:
+            if uid == 'nitrous' and up_mh in BOOST_CRASH_MODELS:
+                raise fl.FeatureError('mod_boost_crash')   # BOOST ON A VEHICLE WITH NO ENGINE: the quick nitrous upgrade too
             if uid in up['blocked']:
                 raise fl.FeatureError('slot_in_use')
             if uid in up['installed']:
@@ -6546,7 +6649,9 @@ def _clean_tracking(t, drop_serials):
 
 def _apply_removes(b, req):
     """Take out every car named by req['remove'] and the car each req['replace'] names, in one inventory and one
-    Vehicles-section write. Returns (new bytes, log, freed) where freed[target id] is ('ok', spot) for a car taken out
+    Vehicles-section write. Returns (new bytes, log, freed, rm_keys, rm_guids) where rm_keys/rm_guids are the record ids
+    and row GUIDs of the cars this edit takes out or swaps (so _apply_main can drop an in-place edit keyed on one of
+    them rather than fail with stale_item), and freed[target id] is ('ok', spot) for a car taken out
     of a garage spot, ('ok', None) for one taken from elsewhere, or ('absent', None) when no car matched (a clean
     no-op, so removing a car that isn't there changes nothing). Refuses (nothing written) with record_shared (the
     record is used by more than this car), remove_unsupported (a part outside the main and vehicle lists, which no
@@ -6604,7 +6709,11 @@ def _apply_removes(b, req):
             picked.add(row['guid'])
             chosen.append((row, spot, where))
     if not chosen:
-        return b, [], freed
+        return b, [], freed, set(), set()
+    # the record ids and row GUIDs of the cars this edit takes out (remove) or swaps (replace): an in-place experimental
+    # edit keyed on one of these has no car left to land on and is dropped, not raised as stale_item (_apply_main)
+    rm_keys = {row['cols'][V_KEY] & M32 for row, _s, _w in chosen if row['cols'][V_KEY] & M32}
+    rm_guids = {row['guid'] for row, _s, _w in chosen} | {row['guid'] & M64 for row, _s, _w in chosen}
     removed, drop_recs, log, seen, removed_serials = [], set(), [], set(), set()
     for row, spot, where in chosen:
         for r in _subtree(v, row['guid']):
@@ -6661,7 +6770,7 @@ def _apply_removes(b, req):
             tt2, changed = _clean_tracking(tt, drop_serials)
             if changed:
                 s.set_text(SEC_TRACK, tt2)
-    return s.build(), log, freed
+    return s.build(), log, freed, rm_keys, rm_guids
 
 
 # ---------------------------------------------------------------- removing a garage (REMOVING A GARAGE; GitHub #313)
@@ -6809,12 +6918,15 @@ def _cars_naming(v, pid, sub, recs, rec_by_id):
     return out
 
 
-def _unown_plan(v, recs, pid, origins=None):
+def _unown_plan(v, recs, pid, origins=None, recover=False):
     """What removing one owned property would do, or why it can't: {'removable', 'why' (a refusal code or None),
-    'detail', 'origin', 'evidence', 'cars', 'rows' (the inventory rows that go)}."""
+    'detail', 'origin', 'evidence', 'cars', 'rows' (the inventory rows that go)}. recover=True is the GitHub #544
+    RECOVERY path: it removes a story safehouse / unavailable / NOT_IN_GAME garage that Remove a garage refuses with
+    not_removable, so it skips the _unown_refusal and the who-gave-it checks, but still keeps the layout and the
+    never-delete-a-car checks (garage_has_cars)."""
     p = PROPERTIES[pid]
     o = v['owned'][pid]
-    why = _unown_refusal(pid)
+    why = None if recover else _unown_refusal(pid)
     origin, evidence = (origins or {}).get(pid, (None, None))
     rec_by_id = {}
     for i, rec in enumerate(recs):
@@ -6834,7 +6946,7 @@ def _unown_plan(v, recs, pid, origins=None):
         plan.update(why='not_removable', detail='%s: %s' % (label, UNOWN_WHY[why]))
     elif not o['shape_ok'] or len(own) != layout or any(r['list'] != 1 for r in own):
         plan.update(why='garage_layout', detail='%s: its rows are not the game’s layout' % label)
-    elif origin != 'given':
+    elif not recover and origin != 'given':
         plan.update(why='not_given_by_save_garage', detail='%s: %s' % (label, UNOWN_ORIGIN_WHY.get(origin, UNOWN_ORIGIN_WHY['unknown'])))
     elif cars:
         plan.update(why='garage_has_cars', detail='%s: %s' % (label, ', '.join('%s (%s)' % (c['label'], c['place']) for c in cars)))
@@ -6856,18 +6968,25 @@ def _write_ledger_drop(t, drop_ids):
     return t[:a + 1] + b','.join(keep) + t[z - 1:]
 
 
-def _apply_unown(b, req):
+def _apply_unown(b, req, recover=False):
     """REMOVING A GARAGE: each property of req['unown'] the save owns taken back out (the inverse of properties.give):
     its rows, its Items and ParentGuids entries, propertiesowned - 1 and, with req['ledger'], one $0 Real Estate entry.
     The unlock state stays. Refuses, nothing written, with what _unown_plan says; a property the save doesn't own is
-    skipped. Returns (new bytes, log)."""
+    skipped. Returns (new bytes, log).
+
+    recover=True is the GitHub #544 RECOVERY path (from req['recover']): it removes the story safehouses, story
+    properties, unavailable garages and NOT_IN_GAME garage that Remove a garage refuses with not_removable, to undo an
+    out-of-order safehouse give that broke the map and the Y Hotel valet. It mirrors the PS5-validated recovery: the
+    same row removal as _apply_unown, but it leaves propertiesowned exactly as the game wrote it (no - 1) and never
+    touches the bank history (no inverse give ran here). The Y Hotel is never a target (the parse keeps it)."""
     s = fl.Save(b)
     t = s.text(SEC_INV)
     v = _view(t)
-    targets = [pid for pid in req['unown'] if pid in v['owned']]
+    want = req['recover'] if recover else req['unown']
+    targets = [pid for pid in want if pid in v['owned']]
     log = [{'what': 'garage', 'step': 'property_remove', 'property': fl.hexid(pid), 'skipped': 'not_owned',
             'label': 'Garage removal skipped: %s is not owned' % property_label(pid), 'from': '', 'to': 'not owned'}
-           for pid in req['unown'] if pid not in v['owned']]
+           for pid in want if pid not in v['owned']]
     if not targets:
         return b, log
     ctx = _context(s, v)
@@ -6882,7 +7001,7 @@ def _apply_unown(b, req):
     origins = _garage_origins(v, ctx, ev)
     plans = {}
     for pid in targets:
-        plan = _unown_plan(v, recs, pid, origins)
+        plan = _unown_plan(v, recs, pid, origins, recover=recover)
         if not plan['removable']:
             raise fl.FeatureError(plan['why'], plan['detail'])
         plans[pid] = plan
@@ -6896,26 +7015,28 @@ def _apply_unown(b, req):
     for pid in targets:
         p = PROPERTIES[pid]
         rows = plans[pid]['rows']
-        origin, evidence = origins[pid]
+        origin, evidence = origins.get(pid, (None, None))
         hits = ctx['unlock'].get(pid) or []
         entries[pid] = {
             'what': 'garage', 'step': 'property_remove', 'property': fl.hexid(pid), 'kind': p['kind'],
-            'label': 'Garage removed (experimental): ' + property_label(pid), 'from': 'owned', 'to': 'not owned',
+            'label': ('Safehouse removed (recovery, experimental): ' if recover else 'Garage removed (experimental): ') + property_label(pid),
+            'from': 'owned', 'to': 'not owned', 'recover': recover,
             'experimental': True, 'tested': False, 'origin': origin, 'evidence': evidence,
             'rows': [{'guid': '%016x' % (r['guid'] & M64), 'item': fl.hexid(r['item']), 'slot': fl.hexid(r['slot']),
                       'what': 'property' if r is rows[0] else 'garage' if r['slot'] == S_GARAGE else 'container'} for r in rows],
             'parents': ['%016x' % (g & M64) for g in freed_parents if g in {r['guid'] for r in rows}],
             'catalog': {'section': fl.hexid(hits[0][1]), 'state': hits[0][3], 'kept': True} if len(hits) == 1 else None,
             'counted': p['counted'], 'ledger': None}
-    # stats: propertiesowned - 1 a counted garage
+    # stats: propertiesowned - 1 a counted garage. RECOVERY leaves the count exactly as the game wrote it (the PS5
+    # recovery did, and read() reported problem None), so it is not touched here.
     st = fl.Stats(s.text(fl.STATS))
-    counted = sum(1 for pid in targets if PROPERTIES[pid]['counted'])
+    counted = 0 if recover else sum(1 for pid in targets if PROPERTIES[pid]['counted'])
     if counted:
         old = st.value('propertiesowned')
         if isinstance(old, int) and not isinstance(old, bool) and old >= counted:
             st.set('propertiesowned', 0, old - counted, 'Properties owned')
-    # the ledger: one $0 Real Estate entry each, the newest first
-    if req['ledger'] and ev['zero'] and lt is not None:
+    # the ledger: one $0 Real Estate entry each, the newest first (never for RECOVERY: the bank history stays untouched)
+    if not recover and req['ledger'] and ev['zero'] and lt is not None:
         zero = sorted(ev['zero'], key=lambda e: -e[money.K_ENTRY])[:len(targets)]
         drop = {e[money.K_ENTRY] for e in zero}
         lt2 = _write_ledger_drop(lt, drop)
@@ -6966,6 +7087,16 @@ def unown_preview(b, pids):
     return {'ok': True, 'refused': None, 'detail': None, 'log': log}
 
 
+def recover_preview(b, pids):
+    """RECOVERY (#544), read only: what the out-of-order-safehouse recovery would change, or why it can't. Runs the edit
+    on a copy of the bytes (nothing is kept) and returns {'ok', 'refused', 'detail', 'log'}."""
+    try:
+        _out, log = apply(b, {'properties': {'recover': list(pids)}, 'experimental': True})
+    except fl.FeatureError as e:
+        return {'ok': False, 'refused': str(e), 'detail': getattr(e, 'detail', None), 'log': []}
+    return {'ok': True, 'refused': None, 'detail': None, 'log': log}
+
+
 def _replace_add(rep, spot, experimental):
     """The add the chosen replacement model becomes, in the freed spot, in the internal shape _plan takes."""
     if rep.get('standout'):                             # STANDOUT VEHICLES / GAME CONFIGURATION LOOKS in the freed spot
@@ -6990,7 +7121,12 @@ def apply(b, choice):
     'variant': a police variant's key (optional, with 'police': true and 'experimental': true: POLICE VARIANTS)}],
     'tracker': bool (optional, TRACKER REMOVAL), 'untag': 'all' | [record id ...] (optional, RED TAG), 'untrack': [record id
     ...] (optional, REMOVE TRACKER: runs after remove and replace, before the rest), 'properties': {'give': [property ids], 'ledger':
-    bool, 'remove': [property ids] (optional, experimental only: REMOVING A GARAGE, after the cars remove takes out)},
+    bool, 'giveStory': [property ids] (optional, experimental only: the per-item confirm for giving a story safehouse /
+    unavailable / NOT_IN_GAME garage, GIVING A SAFEHOUSE OUT OF STORY ORDER; a give of one of those not in giveStory is
+    give_breaks_story), 'remove': [property ids] (optional, experimental only: REMOVING A GARAGE, after the cars remove
+    takes out), 'recover': [property ids] (optional, experimental only: RECOVERY, undo an out-of-order safehouse give;
+    removes the story safehouses, unavailable and NOT_IN_GAME garages Remove a garage refuses, never the Y Hotel
+    (safehouse_kept), leaving propertiesowned and the bank history as the game wrote them)},
     'plates': [{'key': record id, 'from': the plate read() gave, 'to': text}], 'upgrades': [{'key': record id,
     'add': ['turbo' | 'transmission' | 'nitrous']}], 'mods': [{'key': record id, 'set': {slot: part hex | None}}]
     (optional, experimental only: MODS; an add takes 'mods': {slot: part hex | None} too), 'sirens': [{'key': record id,
@@ -7364,21 +7500,78 @@ def _write_repair_costs(t, v, plan):
     return t, v2
 
 
+def _drop_edits_for_removed(req, log, rm_keys, rm_guids):
+    """A car this same edit takes out (remove) or swaps (replace) has no record id left for an in-place experimental
+    edit to land on, so any such edit keyed on that car's record id or GUID is dropped here, with a log line, instead of
+    raising stale_item and failing the whole save. This matches the trunk and condition idiom (skip, say so, carry on).
+    The per-edit stale_item guard still catches a key that no remove in this same edit accounts for: those keys are not
+    in rm_keys/rm_guids, so they are left in place to be caught as a genuine stale draft."""
+    def _skip(step, what, key):
+        log.append({'what': 'garage', 'step': step, 'skipped': 'removed', 'key': fl.hexid(key) if key else None,
+                    'label': 'Skipped a %s on a car this save also removes.' % what})
+
+    for name, step, what in (('specs', 'spec', 'vehicle spec change'), ('mods', 'mods', 'mod change'),
+                             ('mmSwaps', 'mods', 'part swap'), ('bulletproof', 'mods', 'bulletproof change'),
+                             ('finishes', 'mods', 'paint finish'), ('sirens', 'siren', 'siren change'),
+                             ('plates', 'plate', 'plate change'), ('upgrades', 'upgrade', 'performance upgrade')):
+        lst = req.get(name)
+        if not lst:
+            continue
+        kept = []
+        for e in lst:
+            if (e['key'] & M32) in rm_keys:
+                _skip(step, what, e['key'] & M32)
+            else:
+                kept.append(e)
+        req[name] = kept
+
+    for name, step, what in (('untrack', 'untrack', 'tracker removal'), ('untag', 'untag', 'red tag clear'),
+                             ('renumber', 'renumber', 'record number change')):
+        lst = req.get(name)
+        if not lst or lst == 'all':                     # "all" only ever names cars still present, nothing to drop
+            continue
+        kept = []
+        for key in lst:
+            if (key & M32) in rm_keys:
+                _skip(step, what, key & M32)
+            else:
+                kept.append(key)
+        req[name] = kept
+
+    for name, step, what in (('owners', 'owner', 'registered character change'), ('moves', 'move', 'car move')):
+        lst = req.get(name)
+        if not lst:
+            continue
+        kept = []
+        for e in lst:
+            gone = (e['val'] in rm_guids) if e['kind'] == 'guid' else ((e['val'] & M32) in rm_keys)
+            if gone:
+                _skip(step, what, None if e['kind'] == 'guid' else (e['val'] & M32))
+            else:
+                kept.append(e)
+        req[name] = kept
+
+
 def _apply_main(b, req):
     """_apply less the trunk edits. The trunk edit of a car an add puts in ("trunkEdit") goes to req['_added_trunks'],
     with the car's GUID."""
     log = []
     if req['remove'] or req['replace']:
-        b, log, freed = _apply_removes(b, req)
+        b, log, freed, rm_keys, rm_guids = _apply_removes(b, req)
         for rep in req['replace']:
             status, spot = freed.get(rep['tid'], ('absent', None))
             if status == 'ok':                          # the car was there and in a garage spot; fill the freed spot
                 if spot is not None and spot[0] in (req.get('unown') or ()):
                     raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
                 req['add'].append(_replace_add(rep, spot, req['experimental']))
+        if rm_keys or rm_guids:                         # a car this edit removes/replaces can't also be edited in place
+            _drop_edits_for_removed(req, log, rm_keys, rm_guids)
     if req.get('unown'):                                # REMOVING A GARAGE (#313), after the cars the edit takes out
         b, ulog = _apply_unown(b, req)
         log += ulog
+    if req.get('recover'):                              # RECOVERY (#544): undo an out-of-order safehouse give
+        b, rlog = _apply_unown(b, req, recover=True)
+        log += rlog
     if req['untrack']:                                  # trackers out of parked cars (REMOVE TRACKER), in place
         b, ulog = _apply_untrack(b, req)
         log += ulog
@@ -7911,6 +8104,8 @@ def read(b):
                 'share_no_record' if not (cars.get(r['guid']) or {}).get('key') else \
                 'model_held_back' if mh_inv in HELD_BACK else \
                 'share_edition_car' if edition_copy(mh_inv, r, _record_model(raw_r)) else None
+            prot_edit = _protection_ok(words_r) and mh_inv not in HELD_BACK \
+                and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots')
             vehicles.append({'model': fl.hexid(mh) if mh is not None else None, 'item': fl.hexid(r['item']),
                              'label': label, 'where': where,
                              'storage': storage, 'guid': '%016x' % (r['guid'] & M64), 'tracked': tracked,
@@ -7967,8 +8162,10 @@ def read(b):
                              'protectionStacked': _protection_stacked(words_r),
                              # BODY ARMOUR GRADES: a body grade bullets went through (_01, _02 or _04 alone)
                              'protectionWeak': _protection_weak(words_r),
-                             'protectionEdit': _protection_ok(words_r) and mh_inv not in HELD_BACK
-                             and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots'),
+                             'protectionEdit': prot_edit,
+                             # WHEEL EDIT KEEPS BULLETPROOF (red.john666): glass and body are there but the run-flat
+                             # tyre armour was dropped in game when the wheels changed; Make Bulletproof restores it
+                             'protectionTyresDropped': prot_edit and bool(words_r) and _protection_tyres_dropped(words_r),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
                              # "finishes" can change it (edit) or why not (why: a MODS why, paint_layout, paint_pns)
                              'paintFinish': _finish_view(_finish_state(car_mods.get(r['guid']), v, r)),
@@ -8048,6 +8245,12 @@ def read(b):
                 removal[pid] = {'removable': pl['removable'], 'why': pl['why'], 'detail': pl['detail'],
                                 'reason': _unown_refusal(pid), 'origin': pl['origin'], 'evidence': pl['evidence'],
                                 'cars': pl['cars'], 'rows': len(pl['rows'])}
+                # RECOVERY (#544): for a story safehouse / unavailable / NOT_IN_GAME garage that Remove a garage refuses,
+                # whether the recovery could take it back out (never the Y Hotel, whose valet is kept)
+                if _recoverable(pid):
+                    rp = _unown_plan(v, recs_list, pid, origins, recover=True)
+                    removal[pid]['recover'] = {'recoverable': rp['removable'], 'why': rp['why'], 'detail': rp['detail'],
+                                               'cars': rp['cars'], 'rows': len(rp['rows'])}
         out['garageRemoval']['ledger'] = {'zero': len(ev['zero']), 'paid': [-e[money.K_DELTA] for e in ev['paid']],
                                           'complete': ev['complete'], 'entries': ev['entries']}
     props = []
