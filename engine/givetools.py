@@ -19,6 +19,10 @@ TOOLS = {
     # Vice Vault: the Slim Jim, written the Snap Gun's way (the item, unlock state 6 as in finished saves, the acquired.slimjim
     # stat). No before/after pair shows the game giving it, so no award is written: 'guess', not 'seen'.
     'slimjim': Tool('Slim Jim', money.joaat('tool_slim_jim'), None, ((money.joaat('tool_slim_jim'), 6),), 'slimjim', 'guess'),
+    # Vice Vault 0.4.3: the bank-job tools, the same way. Unlock states as every finished save has them (Cutoff Tool 6, Dye
+    # Pack Jammer 15, in 10 of a player's Xbox saves); their acquired.cutofftool / acquired.dyepackjammer stats.
+    'cutofftool': Tool('Cutoff Tool', money.joaat('tool_cutoff_tool'), None, ((money.joaat('tool_cutoff_tool'), 6),), 'cutofftool', 'guess'),
+    'dyepackjammer': Tool('Dye Pack Jammer', money.joaat('tool_dyepack_jammer'), None, ((money.joaat('tool_dyepack_jammer'), 15),), 'dyepackjammer', 'guess'),
 }
 
 

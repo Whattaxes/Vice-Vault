@@ -10032,7 +10032,7 @@
           : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : st ? `Fix weapon variants taken out of guns (${nf.format(st)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
         ${vNote ? `<p class="note">${vNote}</p>` : ''}${sNote ? `<p class="note">${sNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
   }
-  const GT_NAMES = {snapgun: 'Snap Gun', keycloner: 'Key Cloner', slimjim: 'Slim Jim'};
+  const GT_NAMES = {snapgun: 'Snap Gun', keycloner: 'Key Cloner', slimjim: 'Slim Jim', cutofftool: 'Cutoff Tool', dyepackjammer: 'Dye Pack Jammer'};
   function gtBlock(s) {
     const g = S.items[s.file]?.giveTools, picked = draftOf(s.file).giveTools || [];
     if (!g || g.problem || !g.tools?.length || (!wdExp() && !picked.length)) return '';
@@ -10040,7 +10040,7 @@
     const rows = g.tools.map(t => {
       const on = picked.includes(t.id);
       return `<div class="row"><button class="btn${on ? ' quiet' : ''}" data-act="wd-give-tool" data-tool="${esc(t.id)}" aria-pressed="${on}"${!t.canGive && !on ? ' disabled' : ''}>${ic(on ? 'restore' : 'check')}${esc(on ? `Don’t give the ${GT_NAMES[t.id] || t.name}` : `Give the ${GT_NAMES[t.id] || t.name}`)}</button>
-        <span class="note">${esc(who(t))}${t.evidence === 'guess' ? esc(' · Worked out from the Snap Gun: no save shows the game giving it yet.') : ''}</span></div>`;
+        <span class="note">${esc(who(t))}${t.evidence === 'guess' ? esc(' · Worked out from finished saves and the Snap Gun: no save shows the game giving it yet.') : ''}</span></div>`;
     }).join('');
     return `<section class="group wd-tool-sec wd-givetools"><h3>${ic('wrench')}${esc('Give tools early')} ${riskTag('experimental')}</h3>
       <p class="note">${esc('Gives a tool to Lucia and Jason before the story hands it over, the way the game records it: the item, its award, its unlock and the “acquired” stat. On an Xbox Series X both worked straight away. The story still plays where it hands them over, without the Snap Gun’s hand-over cutscene or the Key Cloner’s phone install, and nothing is given twice. Keep a backup of this save.')}</p>
