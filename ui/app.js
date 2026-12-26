@@ -49,7 +49,7 @@
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Status Screen', 'gauge'], ['money', 'Bank Roll', 'cash'], ['ammo', 'Armory', 'gun'], ['consumables', 'Supplies', 'health'], ['wardrobe', 'Closet & Gear', 'shirt'], ['npcswap', 'Body Swap', 'user'], ['body', 'Physique', 'sliders'], ['garage', 'Motor Pool', 'car'], ['stats', 'Stat Sheet', 'stats'],
-    ['completion', '100% Run', 'checklist'], ['missions', 'Mission Log', 'flag'], ['world', 'Open World', 'world'], ['teleport', 'Warp Zone', 'pin'], ['all', 'Raw Stats', 'search'], ['data', 'Save Hex', 'data'], ['trophies', 'Achievements', 'trophy'],
+    ['completion', '100% Run', 'checklist'], ['missions', 'Mission Log', 'flag'], ['world', 'Open World', 'world'], ['teleport', 'Warp Zone', 'pin'], ['all', 'Raw Stats', 'search'], ['data', 'Save Hex', 'data'], ['compare', 'Compare Saves', 'refresh'], ['trophies', 'Achievements', 'trophy'],
     ['fix', 'Repair Kit', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
   // "where can I change the relationship?", "where are the guns?"). Each task opens a section, with a line on what it
@@ -65,7 +65,7 @@
     ['complete', '100% Run', 'Clear the checklist: collectibles, medals, missed events and achievements.', 'checklist', 'completion', '', ['completion', 'trophies']],
     ['people', 'Player Stats', 'Level up skills, health and armour, the wanted record, the duo’s relationship and the map.', 'world', 'world', '', ['world']],
     ['fix', 'Repair Kit', 'Glitch fixes: stuck shops, broken wardrobes, hideouts that won’t finish, cash you can’t spend.', 'wrench', 'fix', '', []]];
-  const MORE_TOOLS = ['missions', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
+  const MORE_TOOLS = ['compare', 'missions', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
   // weapon and vehicle pictures (art/pictures.js, from the art manifests; credited in the Credits view and art/CREDITS.md)
   const ART = window.SG_ART || {weapons: {}, vehicles: {}, credits: {weapons: [], vehicles: []}};
   const WEAPON_BY_NAME = Object.fromEntries(Object.values(ART.weapons).map(w => [w[0].toLowerCase(), w]));
@@ -4771,6 +4771,85 @@
     return P.data.overall.computed;
   }
 
+  // ---- Compare Saves (Vice Vault 0.5.0, engine/savediff.py): what changed from one save of the open download to
+  // another, read only. Made for finding an unlock: a save just before it and one just after. S.cmp = {a, b, res,
+  // busy, err, q}; a is "before", b "after" (the open save by default).
+  function cmpLabel(x) { return x ? `${label(x)}${missionName(x) ? ' · ' + missionName(x) : ''}` : ''; }
+  function panelCompare(s) {
+    const st = S.state || {}, all = sortedSlots(st).filter(x => !x.decrypt);
+    const c = S.cmp || (S.cmp = {});
+    if (!c.b || !all.some(x => x.file === c.b)) c.b = s.file;
+    if (!c.a || !all.some(x => x.file === c.a) || c.a === c.b) c.a = (all.find(x => x.file !== c.b) || {}).file;
+    const opt = (sel, ex) => all.map(x => `<option value="${esc(x.file)}"${x.file === sel ? ' selected' : ''}${x.file === ex ? ' disabled' : ''} data-no-i18n>${esc(cmpLabel(x))}</option>`).join('');
+    const head = `<section class="title-card cmp-head"><h2>${ic('refresh')}${esc('Compare Saves')}</h2>
+      <p>${esc('See everything that changed from one save to another. To find what unlocks something: make a save just before it unlocks, and one just after, then compare them here. The fewer things you do between the two, the shorter the list.')}</p>
+      <p class="note">${esc('Read only: nothing in either save is changed. Both saves have to be in the download that is open now.')}</p></section>`;
+    if (all.length < 2) return `<div class="cmp">${head}<p class="empty">${esc('This download has only one save. Download both saves together to compare them.')}</p></div>`;
+    const pick = `<div class="cmp-pick"><label class="cmp-field"><span>${esc('Before')}</span><select data-cmp="a">${opt(c.a, c.b)}</select></label>
+        <label class="cmp-field"><span>${esc('After')}</span><select data-cmp="b">${opt(c.b, c.a)}</select></label>
+        <button type="button" class="btn primary" data-act="cmp-run"${c.busy ? ' disabled' : ''}>${ic(c.busy ? 'spinner' : 'refresh')}<span>${esc(c.busy ? 'Comparing…' : 'Compare')}</span></button></div>`;
+    let body = '';
+    if (c.err) body = `<p class="callout danger">${esc(c.err === 'same_save' ? 'Pick two different saves.' : 'Vice Vault couldn’t compare these saves.')} <span class="note" data-no-i18n>${esc(c.err)}</span></p>`;
+    else if (c.res && c.res.forA === c.a && c.res.forB === c.b) {
+      const r = c.res, q = (c.q || '').toLowerCase(), SHOW = 150;
+      const hay = x => (x.path.join(' › ') + ' ' + (x.from || '') + ' ' + (x.to || '')).toLowerCase();
+      const line = x => { const p = x.path.join(' › ') || '(whole section)';
+        const v = x.kind === 'changed' ? `<span class="cmp-from">${esc(x.from)}</span> → <span class="cmp-to">${esc(x.to)}</span>`
+          : x.kind === 'added' ? `<span class="cmp-to">+ ${esc(x.to)}</span>` : x.kind === 'removed' ? `<span class="cmp-from">− ${esc(x.from)}</span>` : esc(x.kind);
+        return `<li class="cmp-line"><span class="cmp-path" data-no-i18n>${esc(p)}</span> <span class="cmp-v" data-no-i18n>${v}</span></li>`; };
+      const view = r.groups.map(g => ({g, list: q ? g.items.filter(x => hay(x).includes(q)) : g.items})).filter(v => !q || v.list.length);
+      const groups = view.map(({g, list}) => `<details class="cmp-group"${q || (g.count <= 40 && !g.noisy) ? ' open' : ''}><summary><strong data-no-i18n>${esc(g.title)}</strong> <span class="tag">${nf.format(q ? list.length : g.count)}</span>${g.error ? ` <span class="note">${esc('couldn’t be read here')}</span>` : ''}</summary>
+          <ul class="cmp-list" role="list">${list.slice(0, q ? 2000 : SHOW).map(line).join('')}</ul>${(q ? list.length > 2000 : g.count > SHOW) ? `<p class="note">${esc(q ? 'Only the first 2,000 matches are shown.' : `${nf.format(g.count - Math.min(SHOW, list.length))} more: use the filter, or save the report as a file.`)}</p>` : ''}</details>`).join('');
+      body = `<div class="cmp-res"><div class="row cmp-tools"><strong>${esc(`${nf.format(r.total)} changes`)}</strong>${r.truncated ? `<span class="note">${esc('A very long list: some changes were left out. Compare saves made closer together.')}</span>` : ''}
+          <span class="cmp-search"><input type="search" data-cmp-q placeholder="${esc('Filter, e.g. bank, yasmani, garage')}" aria-label="${esc('Filter the changes')}" value="${esc(c.q || '')}"></span>
+          <button type="button" class="btn small" data-act="cmp-copy">${ic('copy')}<span>${esc(c.q ? 'Copy matching lines' : 'Copy report')}</span></button>
+          <button type="button" class="btn small quiet" data-act="cmp-save">${ic('download')}<span>${esc('Save report as a file')}</span></button></div>
+        <p class="note">${esc('Missions, stats, unlocks and items come first, by name where Vice Vault knows it; then every other part of the save. Send the report to whoever is looking for the unlock.')}</p>
+        ${!r.total ? `<p class="empty">${esc('These two saves are the same.')}</p>` : view.length ? groups : `<p class="empty">${esc('No change matches this filter.')}</p>`}</div>`;
+    }
+    return `<div class="cmp">${head}${pick}${body}</div>`;
+  }
+  async function onCompare(a, b) {
+    const s = slotOf(S.slot), c = S.cmp || (S.cmp = {});
+    if (!s) return;
+    if (a === 'cmp-run') {
+      if (!c.a || !c.b) return;
+      c.busy = true; c.err = null; S.mainKey = ''; renderMain();
+      const A = slotOf(c.a), B = slotOf(c.b);
+      try {
+        const r = await api(`/api/compare?a=${encodeURIComponent(c.a)}&b=${encodeURIComponent(c.b)}&la=${encodeURIComponent(cmpLabel(A))}&lb=${encodeURIComponent(cmpLabel(B))}`);
+        c.res = {...r, forA: c.a, forB: c.b};
+      } catch (e) { c.err = e.code || 'request_failed'; }
+      c.busy = false; S.mainKey = ''; renderMain();
+    } else if (a === 'cmp-copy' && c.res) {
+      const q = (c.q || '').toLowerCase();
+      const t = !q ? c.res.report || '' : [`Vice Vault save comparison, only changes matching "${c.q}"`, `A: ${cmpLabel(slotOf(c.a))}`, `B: ${cmpLabel(slotOf(c.b))}`, '']
+        .concat(...c.res.groups.map(g => { const ls = g.items.filter(x => (x.path.join(' › ') + ' ' + (x.from || '') + ' ' + (x.to || '')).toLowerCase().includes(q))
+          .map(x => `${x.path.join(' › ') || '(whole section)'}: ${x.kind === 'changed' ? `${x.from} -> ${x.to}` : x.kind === 'added' ? `+ ${x.to}` : x.kind === 'removed' ? `- ${x.from}` : x.kind}`);
+          return ls.length ? [`== ${g.title} (${ls.length})`, ...ls, ''] : []; })).join('\n');
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => toast(T('Report copied. Paste it in a message.'), 'ok'), () => toast(T('Couldn’t copy. Use Save report as a file instead.'), 'error'));
+      else toast(T('Couldn’t copy. Use Save report as a file instead.'), 'error');
+    } else if (a === 'cmp-save' && c.res) {
+      const url = URL.createObjectURL(new Blob([c.res.reportFull || c.res.report || ''], {type: 'text/plain'}));
+      const el = document.createElement('a'); el.href = url; el.download = 'Vice Vault save comparison.txt'; document.body.append(el); el.click(); el.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  }
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t?.matches?.('select[data-cmp]')) { const c = S.cmp || (S.cmp = {}); c[t.dataset.cmp] = t.value; S.mainKey = ''; renderMain(); }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t?.matches?.('input[data-cmp-q]')) return;
+    const c = S.cmp || (S.cmp = {}); c.q = t.value;
+    clearTimeout(c.timer);
+    c.timer = setTimeout(() => {
+      S.mainKey = ''; renderMain();
+      const el = document.querySelector('input[data-cmp-q]');
+      if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} }
+    }, 250);
+  });
   function sortedSlots(st) {
     return [...(st.slots || [])].sort((a, b) => (b.file === 'sdimg_sce_sdmemory') - (a.file === 'sdimg_sce_sdmemory') || b.file.localeCompare(a.file));
   }
@@ -5090,6 +5169,7 @@
   function panel(s) {
     if (!SECTIONS.some(([id]) => id === S.tab) || S.tab === 'overview') return panelOverview(s);
     if (S.tab === 'fix') return panelFix(s);
+    if (S.tab === 'compare') return panelCompare(s);   // Vice Vault 0.5.0
     if (S.tab === 'trophies') return S.trophies[s.file]?.failed ? failed(S.trophies[s.file].failed) : S.trophies[s.file] ? panelTrophies(s) : loading('Reading this save…');
     if (S.tab === 'missions') return S.missions[s.file]?.failed ? failed(S.missions[s.file].failed) : S.missions[s.file] ? panelMissions(s) : loading('Reading this save…');
     if (S.tab === 'money') return panelMoney(s);
@@ -30528,6 +30608,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     ['Mission Log', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu', {tab: 'missions'}],
     ['Achievements', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Achievements'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
+    ['Compare Saves', [W_EDIT], 'compare diff difference changes changed unlock before after two saves', {tab: 'compare'}],
     ['Repair Kit', [W_EDIT], 'repair broken stuck fix', {tab: 'fix'}]];
   // the problems players bring to Discord, in their words, each opening the tool or answer that fixes it (Fix a problem):
   // [problem, what to do, target]
@@ -32956,6 +33037,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       toast(`The bank will be set to $${nf.format(+b.dataset.to)}, all in its own money boxes, when you save edits.`);
       return;
     }
+    if (a === 'cmp-run' || a === 'cmp-copy' || a === 'cmp-save') { onCompare(a, b); return; }   // Vice Vault 0.5.0
     if (a === 'vv-tier') {      // Vice Vault 0.4.2: pick (or undo) a higher BuckMe limit (engine/banktier.py, experimental)
       const s = slotOf(S.slot), d = draftOf(S.slot), t = b.dataset.tier;
       if (!s) return;

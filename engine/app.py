@@ -11170,6 +11170,21 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=slot_garage(slot))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/compare':                    # Vice Vault: compare two saves of the open download (savediff.py), read only
+            q = parse_qs(url.query)
+            sa = slot_by_file((q.get('a') or [''])[0]) if STATE['session'] else None
+            sb = slot_by_file((q.get('b') or [''])[0]) if STATE['session'] else None
+            if not sa or not sb:
+                return self._send(404, {'error': 'no_slot'})
+            if sa['file'] == sb['file']:
+                return self._send(400, {'error': 'same_save'})
+            try:
+                import savediff
+                res = cached(('compare', sa['file'], sb['file'], sa.get('modified'), sb.get('modified')), lambda: savediff.compare(slot_bytes(sa), slot_bytes(sb)))
+                la, lb = (q.get('la') or [sa['file']])[0][:120], (q.get('lb') or [sb['file']])[0][:120]
+                return self._send(200, dict(res, report=savediff.report(res, la, lb), reportFull=savediff.report(res, la, lb, full=True)))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path in ('/api/slot', '/api/stats'):       # detail data for the editor
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
