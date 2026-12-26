@@ -16,6 +16,9 @@ TOOLS = {
     'snapgun': Tool('Snap Gun', money.joaat('tool_snap_gun'), 0x38da323f, ((money.joaat('tool_snap_gun'), 6),), 'snapgun', 'seen'),
     'keycloner': Tool('Key Cloner', money.joaat('tool_key_cloner'), 0x8970c92f,
                       ((money.joaat('tool_key_cloner'), 2), (0x05be160e, 6)), 'keycloner', 'seen'),   # 05be160e: unnamed, the game raised it with the Key Cloner
+    # Vice Vault: the Slim Jim, written the Snap Gun's way (the item, unlock state 6 as in finished saves, the acquired.slimjim
+    # stat). No before/after pair shows the game giving it, so no award is written: 'guess', not 'seen'.
+    'slimjim': Tool('Slim Jim', money.joaat('tool_slim_jim'), None, ((money.joaat('tool_slim_jim'), 6),), 'slimjim', 'guess'),
 }
 
 
