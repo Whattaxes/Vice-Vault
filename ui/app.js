@@ -2632,7 +2632,7 @@
   //   then the first one), and each other one folds into a line with its first sentence that opens it again. Errors
   //   (role="alert"), information callouts and callouts in job boxes are left alone.
   const CLAMP = '.title-card > p, .section-head > p, p.help, span.help, p.note, p.detail, .lp-head > p, .clamp';
-  const CLAMP_SKIP = '.w3e, .wdx-root, .callout, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
+  const CLAMP_SKIP = '.w3e, .wdx-root, .callout, .ga-prop-card, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
   const moreOpen = new Set(), foldOpen = new Set();
   const textKey = el => el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
   function clampLong() {
@@ -34502,7 +34502,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
         || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined
-        || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined) onGarage(el);   // 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing
+        || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined
+        || el.dataset.gaRecover !== undefined || el.dataset.gaGiveStory !== undefined || el.dataset.gaPickPspec !== undefined) onGarage(el);   // Vice Vault 0.5.2: the last three reached nothing; 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing
     if (el.dataset.stacks && el.type === 'checkbox') onStacks(el);
     if (el.dataset.edit && el.type === 'checkbox') onEdit(el);
     if (el.dataset.raw && el.type === 'checkbox') onRaw(el);

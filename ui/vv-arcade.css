@@ -405,3 +405,7 @@ body:has(main > .edit-nav) .pending { inset-inline-start: 0 !important; }
 .cmp-path { color: #9fd8ff; }
 .cmp-from { color: #ff8aa0; }
 .cmp-to { color: #7dffb2; }
+
+/* 0.5.2: a property card with a note under it (cars in the garage, why it stays) grows to hold the note */
+.ga-prop-card:has(> .note) label { height: auto; }
+.ga-prop-card > .note { margin: 0; padding: 0 .9rem .8rem 2.6rem; }
