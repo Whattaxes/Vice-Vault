@@ -5288,6 +5288,7 @@
     const a = s.applied || {};
     if (a.outfitEditor) d.outfitEditor = JSON.parse(JSON.stringify(a.outfitEditor));
     if (a.bankTier?.tier) d.bankTier = a.bankTier.tier;   // Vice Vault: the BuckMe limit (engine/banktier.py)
+    if (a.restoreSafehouse) d.restoreSafehouse = true;    // Vice Vault: Jason's Key Lento house (engine/safehouse.py)
     for (const [who, v] of Object.entries(a.carried || {})) if (Array.isArray(v)) for (const x of v) ((d.carried ||= {})[who] ||= {})[x.pos] = {item: x.item, qty: x.qty};   // Vice Vault: the carried bag
     for (const [who, v] of Object.entries(a.equip || {})) if (v && typeof v === 'object') d.equip[who] = JSON.parse(JSON.stringify(v));
     for (const p of a.items?.add || []) d.items[wdKey(p.owner, p.item, p.gun)] = p;
@@ -5404,6 +5405,7 @@
                            ...(ccCount(d.consumables) ? {consumables: ccEdit(d.consumables)} : {}),
                            ...(cgCount(d.carried) ? {carried: cgEdit(d.carried)} : {}),
                            ...(d.bankTier ? {bankTier: {experimental: true, tier: d.bankTier}} : {}),
+                           ...(d.restoreSafehouse ? {restoreSafehouse: {experimental: true}} : {}),
                            ...(consCount(d.missingAmmo) ? {missingAmmo: JSON.parse(JSON.stringify(d.missingAmmo))} : {}),
                            ...(ofCount(d.outfits) ? {outfits: ofEdit(d.outfits)} : {}),
                            ...(eqCount(d.equip) ? {equip: JSON.parse(JSON.stringify(d.equip))} : {}),
@@ -5484,7 +5486,7 @@
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage)
                          + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
-                         + ccCount(d.consumables) + cgCount(d.carried) + (d.bankTier ? 1 : 0) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
+                         + ccCount(d.consumables) + cgCount(d.carried) + (d.bankTier ? 1 : 0) + (d.restoreSafehouse ? 1 : 0) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
   const mapListKey = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => [k, [...v].sort()]));
@@ -5505,7 +5507,7 @@
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
-    + '|' + stable(ccEdit(e?.consumables)) + '|' + stable(cgEdit(e?.carried)) + '|' + (e?.bankTier?.tier || '') + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
+    + '|' + stable(ccEdit(e?.consumables)) + '|' + stable(cgEdit(e?.carried)) + '|' + (e?.bankTier?.tier || '') + (e?.restoreSafehouse ? 'h' : '') + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Vice Vault's
@@ -16984,7 +16986,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       : sub === 'police' ? gaPolice(s, plan)
       : sub === 'merge' ? mmEditor(s, plan)                // EXPCODES' FORK: Car Editor Studio (ST.on), else Merge Cars' Workbench
       : sub === 'special' ? gaEditions(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
-      : sub === 'props' ? gaProperties(s)
+      : sub === 'props' ? vvSafeCard(s) + gaProperties(s)
       : gaGarages(s, plan) + gaNumberClash(s) + gaTracker(s);
     // the Experimental switch (1.51.0: at the top of the tab, where it is seen; Garages and properties points here)
     // 1.60.0 (Discord, _sandyyshores_: "it's hard to tell if the Experimental switch is on"): it says On or Off beside it
@@ -25775,6 +25777,20 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
   }
   // the garages and properties to give: the 17 garages and 3 edition garages; behind Experimental the story safehouses,
   // the property with no garage, the impound lots and the two garages never on sale
+  // ---- Jason's Key Lento house (Vice Vault 0.5.1): Save Garage's restore (engine/safehouse.py, experimental), which had
+  // no page: own the property again and switch its estate on, so the bed, wardrobe, shower, map icon and parking come
+  // back after Chapter 1. The burnt outside is drawn by the game from the story, so it may still look burnt.
+  // d.restoreSafehouse = true while picked; S.garage[file].vvSafehouse = safehouse.read.
+  function vvSafeCard(s) {
+    const R = S.garage[s.file]?.vvSafehouse, d = draftOf(s.file);
+    if (!R || !R.restorable) return '';
+    const on = !!d.restoreSafehouse;
+    const state = R.alreadyRestored ? 'Jason has this house: nothing to restore.' : R.owned ? 'Jason still owns it, but the story has switched the house off.' : 'The story has taken this house away.';
+    return `<section class="group vv-safe"><h3>${ic('key')}${esc('Jason’s Key Lento house')} ${riskTag('experimental')}</h3>
+      <p class="note">${esc('Bring Jason’s first house back as his safehouse in any chapter after the story burns it: the bed, wardrobe, shower, map icon and its parking come back. The outside is drawn by the game from the story, so it may still look burnt. Not tested in the game yet: keep a backup of your save.')}</p>
+      <div class="row"><button type="button" class="btn${on ? ' primary' : ''}" data-act="vv-safe" aria-pressed="${on}"${R.alreadyRestored && !on ? ' disabled' : ''}>${ic(on ? 'restore' : 'key')}<span>${esc(on ? 'Don’t restore the house' : 'Restore the house')}</span></button>
+        <span class="note">${esc(on ? 'Picked: written when you save edits.' : state)}</span></div></section>`;
+  }
   function gaProperties(s) {
     const G = S.garage[s.file], X = gaIndex(G), g = gaDraft(s.file), exp = gaExpOn(s.file);
     const spotsText = p => {
@@ -32337,6 +32353,8 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       .map(([k, n]) => ({label: k === 'lucia' ? 'Items added (Lucia)' : 'Items added (Jason)', value: '', newValue: n}))
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.count !== 0 ? [{label: 'Weapon variants made equippable', value: '', newValue: S.items[s.file]?.variantStates?.count || 'all'}] : [])
       .concat((Array.isArray(d.giveTools) ? d.giveTools : []).map(k => ({label: 'Tool given early (experimental)', value: '', newValue: GT_NAMES[k] || k})))
+      .concat(d.restoreSafehouse ? [{label: 'Jason’s Key Lento house (experimental)', value: '', newValue: 'Restored'}] : [])
+      .concat(d.bankTier ? [{label: 'BuckMe limit (experimental)', value: '', newValue: `$${nf.format(vvTierLimit(d.bankTier))}`}] : [])
       .concat(rmReview(d.removeItems), rcReview(d.removeClothes, s.file), scReview(d.slotsCleanup, s.file), ggReview(d.gunGear))
       .concat(shReview(d.storyHair, s.file))
       .concat(ttReview(d.tattoos, s.file))
@@ -33038,6 +33056,13 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       return;
     }
     if (a === 'cmp-run' || a === 'cmp-copy' || a === 'cmp-save') { onCompare(a, b); return; }   // Vice Vault 0.5.0
+    if (a === 'vv-safe') {      // Vice Vault 0.5.1: pick (or undo) restoring Jason's Key Lento house (engine/safehouse.py)
+      const s = slotOf(S.slot), d = draftOf(S.slot);
+      if (!s) return;
+      if (d.restoreSafehouse) delete d.restoreSafehouse; else { d.restoreSafehouse = true; toast(T('Jason’s house is restored when you save edits.')); }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'vv-tier') {      // Vice Vault 0.4.2: pick (or undo) a higher BuckMe limit (engine/banktier.py, experimental)
       const s = slotOf(S.slot), d = draftOf(S.slot), t = b.dataset.tier;
       if (!s) return;
@@ -34027,7 +34052,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
-    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !cgCount(d.carried) && !d.bankTier && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
+    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !cgCount(d.carried) && !d.bankTier && !d.restoreSafehouse && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
       && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return

@@ -4545,6 +4545,11 @@ def slot_garage(slot):
         import garage
         out = garage.read(slot_bytes(slot))
         out['sizeLimit'] = slot.get('sizeLimit')
+        try:                                    # Vice Vault 0.5.1: Jason's Key Lento house (safehouse.py), for its card
+            import safehouse
+            out['vvSafehouse'] = safehouse.read(slot_bytes(slot))
+        except Exception as e:
+            out['vvSafehouse'] = {'restorable': False, 'problem': repr(e)[:120]}
         return json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     return cached(('garage', slot['file']), build)
 
