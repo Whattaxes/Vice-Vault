@@ -5207,6 +5207,7 @@
     const d = {money: {}, ammo: {}, stats: {}, world: {}, raw: {}, completion: {}, guns: {}, items: {}, removeItems: {}, consumables: {}, missingAmmo: {}, outfits: {}, equip: {}, outfitEditor: {}, stacksOn: {}, repairOn: {}};
     const a = s.applied || {};
     if (a.outfitEditor) d.outfitEditor = JSON.parse(JSON.stringify(a.outfitEditor));
+    if (a.bankTier?.tier) d.bankTier = a.bankTier.tier;   // Vice Vault: the BuckMe limit (engine/banktier.py)
     for (const [who, v] of Object.entries(a.carried || {})) if (Array.isArray(v)) for (const x of v) ((d.carried ||= {})[who] ||= {})[x.pos] = {item: x.item, qty: x.qty};   // Vice Vault: the carried bag
     for (const [who, v] of Object.entries(a.equip || {})) if (v && typeof v === 'object') d.equip[who] = JSON.parse(JSON.stringify(v));
     for (const p of a.items?.add || []) d.items[wdKey(p.owner, p.item, p.gun)] = p;
@@ -5322,6 +5323,7 @@
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
                            ...(ccCount(d.consumables) ? {consumables: ccEdit(d.consumables)} : {}),
                            ...(cgCount(d.carried) ? {carried: cgEdit(d.carried)} : {}),
+                           ...(d.bankTier ? {bankTier: {experimental: true, tier: d.bankTier}} : {}),
                            ...(consCount(d.missingAmmo) ? {missingAmmo: JSON.parse(JSON.stringify(d.missingAmmo))} : {}),
                            ...(ofCount(d.outfits) ? {outfits: ofEdit(d.outfits)} : {}),
                            ...(eqCount(d.equip) ? {equip: JSON.parse(JSON.stringify(d.equip))} : {}),
@@ -5402,7 +5404,7 @@
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage)
                          + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
-                         + ccCount(d.consumables) + cgCount(d.carried) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
+                         + ccCount(d.consumables) + cgCount(d.carried) + (d.bankTier ? 1 : 0) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
   const mapListKey = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => [k, [...v].sort()]));
@@ -5423,7 +5425,7 @@
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
-    + '|' + stable(ccEdit(e?.consumables)) + '|' + stable(cgEdit(e?.carried)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
+    + '|' + stable(ccEdit(e?.consumables)) + '|' + stable(cgEdit(e?.carried)) + '|' + (e?.bankTier?.tier || '') + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Vice Vault's
@@ -5605,8 +5607,26 @@
   // BuckMe's tier, from the highest of the bank's own boxes the save has (money.scan's tier); the game calls the top one,
   // money.py's 'black', Premium (BuckMe's card on a PS5)
   const TIER = {standard: 'BuckMe tier: Standard', silver: 'BuckMe tier: Silver', gold: 'BuckMe tier: Gold', black: 'BuckMe tier: Premium'};
+  // Vice Vault 0.4.2: raise BuckMe's limit before the story does (engine/banktier.py, experimental). d.bankTier = 'silver' |
+  // 'gold' | 'black'; while one is picked the bank card goes up to that tier's limit, which the save edit writes first.
+  const VV_TIERS = [['silver', 'Silver', 100000], ['gold', 'Gold', 500000], ['black', 'Premium', 2000000]];
+  const vvTierLimit = t => (VV_TIERS.find(x => x[0] === t) || [])[2] || 0;
+  function vvTierBlock(s, x) {
+    const d = draftOf(s.file), tier = x?.tier;   // the tier money.scan read from the bank's own boxes
+    if (!tier) return '';
+    const at = ['standard', 'silver', 'gold', 'black'].indexOf(tier);
+    const up = VV_TIERS.filter(t => ['standard', 'silver', 'gold', 'black'].indexOf(t[0]) > at);
+    if (!up.length) return '';
+    return `<div class="vv-tier"><p class="vv-tier-h">${ic('lock')}<strong>${esc('Unlock a higher BuckMe limit')}</strong> ${riskTag('experimental')}</p>
+      <p class="note">${esc(`Adds the bank boxes the game adds when the story raises your BuckMe tier, so the bank can hold more now. Your balance stays as it is unless you change it above. Not tested in the game yet: keep a backup of your save.`)}</p>
+      <div class="row vv-tier-row">${up.map(([k, nm, lim]) => {
+        const on = d.bankTier === k;
+        return `<button type="button" class="btn small${on ? ' primary' : ''}" data-act="vv-tier" data-tier="${k}" aria-pressed="${on}">${esc(`${nm}: $${nf.format(lim)}`)}</button>`;
+      }).join('')}</div>${d.bankTier ? `<p class="note vv-tier-on">${esc(`Picked: up to $${nf.format(vvTierLimit(d.bankTier))}. Press it again to undo.`)}</p>` : ''}</div>`;
+  }
   function panelMoney(s) {
-    const items = (s.items || []).filter(x => x.kind !== 'other');
+    const items0 = (s.items || []).filter(x => x.kind !== 'other'), vvT = vvTierLimit(draftOf(s.file).bankTier);
+    const items = items0.map(x => x.kind === 'bank' && vvT > x.max ? {...x, max: vvT, maxStacks: Math.max(x.maxStacks || 0, (x.maxStacks || x.max) - x.max + vvT), boxMax: vvT} : x);
     const name = x => ({bank: 'Bank account', pending: 'BuckMe pending', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash, ' + (x.inv === 0 ? 'Lucia' : 'Jason')})[x.kind];
     // a bank already past its own boxes (versions 1.26 to 1.30 put the rest in extra stacks); stuck money has its own fix
     const over = x => x.kind === 'bank' && !(x.stuck > 0) && x.value > x.max;
@@ -5669,6 +5689,7 @@
           <div class="inputs">${cell({kind: 'money', key, label: 'Amount in dollars', value: x.value, display: String(x.value), unit: 'money', type: 'int', max: lim, wide: true, money: true,
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
+          ${main ? vvTierBlock(s, x) : ''}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
           ${exp ? stacksOpt(x, key, on) : ''}</section>`;
     };
@@ -32935,6 +32956,20 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
       toast(`The bank will be set to $${nf.format(+b.dataset.to)}, all in its own money boxes, when you save edits.`);
       return;
     }
+    if (a === 'vv-tier') {      // Vice Vault 0.4.2: pick (or undo) a higher BuckMe limit (engine/banktier.py, experimental)
+      const s = slotOf(S.slot), d = draftOf(S.slot), t = b.dataset.tier;
+      if (!s) return;
+      if (d.bankTier === t) {
+        delete d.bankTier;
+        const bank = (s.items || []).find(x => x.kind === 'bank'), key = bank && `${bank.inv}:${bank.idx}`;
+        if (bank && d.money[key] && d.money[key].newValue > bank.max && !d.money[key].stacks) { delete d.money[key]; toast(`The bank amount went back to $${nf.format(bank.value)}: it was above the limit you had before.`); }
+      } else {
+        d.bankTier = t;
+        toast(`BuckMe limit raised to $${nf.format(vvTierLimit(t))} when you save edits. You can set the bank up to it now.`);
+      }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'mg3-add') {      // 1.53.0 quick amounts on the bank (+$100,000, +$1,000,000): add to what the box holds, up to its Max
       const input = b.parentElement.querySelector('input[type="number"]');
       if (!input) return;
@@ -33910,7 +33945,7 @@ ${st.size > 0 ? `<button type="button" class="btn small" data-act="ga-tr-fill" d
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
-    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !cgCount(d.carried) && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
+    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !cgCount(d.carried) && !d.bankTier && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
       && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return

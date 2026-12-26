@@ -4724,9 +4724,14 @@ def slot_detail(slot):
     cons, cerr = slot_consumables(slot)
     mammo, merr = slot_missing_ammo(slot)
     carr, carr_err = slot_carried(slot)
+    try:
+        import banktier
+        btier = cached(('bankTier', slot['file']), lambda: banktier.read(slot_bytes(slot)))
+    except Exception as e:                      # the rest of the page works without it
+        btier = {'feature': 'bankTier', 'tier': None, 'problem': repr(e)[:120]}
     errors = {k: v for k, v in (('guns', err), ('consumables', cerr), ('missingAmmo', merr), ('carried', carr_err)) if v}
     return {'file': slot['file'], 'storyBlock': slot_storyblock(slot), 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
-            'guns': guns, 'consumables': cons, 'carried': carr, 'missingAmmo': mammo, 'errors': errors, 'applied': slot.get('applied'), 'modified': slot['modified']}
+            'guns': guns, 'consumables': cons, 'carried': carr, 'bankTier': btier, 'missingAmmo': mammo, 'errors': errors, 'applied': slot.get('applied'), 'modified': slot['modified']}
 
 
 def slot_stats(slot):
@@ -6215,6 +6220,10 @@ def patch_edits(body):
         if not isinstance(body['consumables'], dict):
             raise ValueError('consumables must be an object')
         edits['consumables'] = body['consumables']
+    if body.get('bankTier'):                    # Vice Vault: raise the BuckMe limit (banktier.py, experimental)
+        if not isinstance(body['bankTier'], dict):
+            raise ValueError('bankTier must be an object')
+        edits['bankTier'] = body['bankTier']
     if body.get('carried'):                     # Vice Vault: the stash bag a character carries (carried.py, experimental)
         if not isinstance(body['carried'], dict):
             raise ValueError('carried must be an object')

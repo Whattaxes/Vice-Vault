@@ -385,3 +385,8 @@ body:has(main > .edit-nav) .pending { inset-inline-start: 0 !important; }
 .vv-cfg-b { display: grid; gap: .15rem; min-width: 12rem; flex: 1; }
 .vv-cfg-b strong { color: var(--vv-pink); }
 .vv-cfg-act { gap: .4rem; }
+
+/* 0.4.2: BuckMe limit */
+.vv-tier { margin-top: .7rem; padding: .6rem .8rem; border: 1px dashed rgb(255 46 151 / .55); border-radius: 4px; }
+.vv-tier-h { display: flex; align-items: center; gap: .45rem; margin: 0 0 .3rem; }
+.vv-tier-row { gap: .5rem; flex-wrap: wrap; margin-top: .4rem; }

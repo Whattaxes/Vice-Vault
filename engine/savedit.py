@@ -691,6 +691,10 @@ def _apply_core(b, edits):
     money.patch can take rows out of an inventory (the bank's repair), which moves the rows after them: the ammo goes in
     first. The log lists the money first, as before."""
     alog, mlog, slog = [], [], []
+    if edits.get('bankTier'):                   # Vice Vault: the BuckMe limit first, so the money edit can use it (banktier.py)
+        import banktier
+        b, tlog = _step('bankTier', banktier.apply, b, edits['bankTier'])
+        mlog += tlog
     if edits.get('ammo'):                       # quantities of rows the save has, changed in place
         b, alog = _apply_section(b, money.SEC_INV, _apply_ammo, edits['ammo'], 'ammo')
     if edits.get('money'):
